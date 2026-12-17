@@ -134,27 +134,6 @@
       box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
     }
 
-    .checkbox-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      cursor: pointer;
-      user-select: none;
-      font-weight: 600;
-      font-size: 14px;
-    }
-
-    .checkbox-box input {
-      width: 17px;
-      height: 17px;
-      accent-color: var(--primary);
-      cursor: pointer;
-    }
-
     .btn-row {
       display: flex;
       gap: 10px;
@@ -396,7 +375,7 @@
         <!-- Вкладка 1: Конструктор тестів -->
         <div id="teacherBuilderTab">
           <h3>Створити новий тест</h3>
-          <p class="subtitle">Задай назву, унікальний код для учнів і додай запитання з правильною відповіддю.</p>
+          <p class="subtitle">Кожен вчитель бачить і створює лише свої тести та власні коди доступу.</p>
 
           <div class="row">
             <label class="field-label" for="newQuizTitle">Назва тесту</label>
@@ -417,7 +396,7 @@
 
           <div class="divider"></div>
 
-          <h3>Створені тести та коди</h3>
+          <h3>Мої тести та коди</h3>
           <div id="quizzesList"></div>
         </div>
 
@@ -447,9 +426,12 @@
     const STORAGE_ATTEMPTS = "proto_attempts_v4";
     const STORAGE_QUIZZES = "proto_quizzes_v4";
 
+    // Демо-тест прив'язаний лише до першого базового ключа вчителя ("demo_teacher")
     const DEFAULT_QUIZZES = [
       {
         id: "default-1",
+        ownerKey: "demo_teacher",
+        ownerName: "Демо-вчитель",
         title: "Базовий тест (демо)",
         code: "DEMO1",
         questions: [
@@ -501,6 +483,10 @@
 
     const teacherStatusBanner = document.getElementById("teacherStatusBanner");
     const attemptsList = document.getElementById("attemptsList");
+
+    function normalizeOwnerKey(name) {
+      return String(name || "").trim().toLowerCase();
+    }
 
     function syncAuthFormByRole() {
       const role = roleSelect.value;
@@ -556,6 +542,15 @@
       localStorage.setItem(STORAGE_QUIZZES, JSON.stringify(list));
     }
 
+    function getVisibleQuizzesForCurrentUser() {
+      const user = getSavedUser();
+      const all = getQuizzes();
+      if (!user) return [];
+      if (user.role === "admin") return all;
+      const myKey = normalizeOwnerKey(user.name);
+      return all.filter((q) => q.ownerKey === myKey);
+    }
+
     function renderDraftQuestions() {
       draftQuestionsList.innerHTML = draftQuestions
         .map(
@@ -599,6 +594,12 @@
     });
 
     createQuizBtn.addEventListener("click", () => {
+      const user = getSavedUser();
+      if (!user || (user.role !== "teacher" && user.role !== "admin")) {
+        alert("Доступ до створення тестів мають лише вчитель або адміністратор.");
+        return;
+      }
+
       const title = newQuizTitleInput.value.trim();
       const code = newQuizCodeInput.value.trim().toUpperCase();
 
@@ -619,10 +620,26 @@
         return;
       }
 
+      const ownerKey = normalizeOwnerKey(user.name);
       const quizzes = getQuizzes();
-      const existingIdx = quizzes.findIndex((item) => item.code === code);
+
+      // Перевіряємо, чи код уже зайнятий іншим учителем
+      const foreignCodeOwner = quizzes.find(
+        (item) => item.code === code && item.ownerKey !== ownerKey
+      );
+      if (foreignCodeOwner && user.role !== "admin") {
+        alert(`Код "${code}" уже використовується іншим викладачем. Обери свій унікальний код.`);
+        return;
+      }
+
+      const existingIdx = quizzes.findIndex(
+        (item) => item.code === code && (user.role === "admin" || item.ownerKey === ownerKey)
+      );
+
       const newQuizObj = {
         id: "quiz-" + Date.now(),
+        ownerKey,
+        ownerName: user.name,
         title,
         code,
         questions: cleanedQuestions
@@ -640,19 +657,30 @@
       draftQuestions = [{ text: "", answer: "" }];
       renderDraftQuestions();
       renderQuizzesList();
-      alert(`Тест "${title}" збережено! Код для учнів: ${code}`);
+      alert(`Тест "${title}" збережено! Твій код для учнів: ${code}`);
     });
 
     window.deleteQuizByCode = function (code) {
-      const filtered = getQuizzes().filter((q) => q.code !== code);
+      const user = getSavedUser();
+      if (!user) return;
+      const myKey = normalizeOwnerKey(user.name);
+
+      const filtered = getQuizzes().filter((q) => {
+        if (q.code !== code) return true;
+        if (user.role === "admin") return false;
+        return q.ownerKey !== myKey;
+      });
+
       saveQuizzes(filtered);
       renderQuizzesList();
     };
 
     function renderQuizzesList() {
-      const quizzes = getQuizzes();
+      const user = getSavedUser();
+      const quizzes = getVisibleQuizzesForCurrentUser();
+
       if (quizzes.length === 0) {
-        quizzesList.innerHTML = "<p class='subtitle'>Поки що немає створених тестів.</p>";
+        quizzesList.innerHTML = "<p class='subtitle'>У вас поки що немає власних тестів і кодів. Створіть перший тест вище.</p>";
         return;
       }
 
@@ -665,13 +693,13 @@
                 <strong>${escapeHtml(q.title)}</strong>
                 <span class="code-tag" style="margin-left:8px;">${escapeHtml(q.code)}</span>
               </div>
-              ${
-                q.code !== "DEMO1"
-                  ? `<button type="button" class="danger" onclick="deleteQuizByCode('${escapeAttr(q.code)}')">Видалити</button>`
-                  : ""
-              }
+              <button type="button" class="danger" onclick="deleteQuizByCode('${escapeAttr(q.code)}')">Видалити</button>
             </div>
-            <div class="meta-line">Запитань: ${q.questions.length}</div>
+            <div class="meta-line">
+              Запитань: ${q.questions.length}${
+            user?.role === "admin" ? ` · Автор: ${escapeHtml(q.ownerName || q.ownerKey || "-")}` : ""
+          }
+            </div>
           </div>
         `
         )
@@ -689,6 +717,17 @@
     function saveAttempts(list) {
       localStorage.setItem(STORAGE_ATTEMPTS, JSON.stringify(list));
     }
+
+    window.deleteAttemptById = function (attemptId) {
+      const user = getSavedUser();
+      if (!user || user.role !== "admin") {
+        alert("Видаляти учнів із бази може лише адміністратор.");
+        return;
+      }
+      const updated = getAttempts().filter((item) => String(item.id) !== String(attemptId));
+      saveAttempts(updated);
+      renderTeacherDashboard();
+    };
 
     function applyAdminPrivilegesToAttempts(adminName) {
       const list = getAttempts();
@@ -736,6 +775,7 @@
         name: user.name,
         quizCode: quiz.code,
         quizTitle: quiz.title,
+        quizOwnerKey: quiz.ownerKey || "",
         startedAt: new Date().toLocaleTimeString(),
         screen: `${window.innerWidth}x${window.innerHeight}`,
         minimizedOrLeft: false,
@@ -779,19 +819,16 @@
       upsertAttempt(currentAttempt, syncStorage);
     }
 
-    // 1. Вихід із вкладки або згортання / приховування вікна
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
         registerViolation("Вихід із вкладки або згортання вікна");
       }
     });
 
-    // 2. Перемикання на інше вікно / втрата фокусу / виклик зовнішніх вікон чи асистентів
     window.addEventListener("blur", () => {
       registerViolation("Перехід в інше вікно або втрата фокусу");
     });
 
-    // 3. Закриття вкладки або спроба вийти зі сторінки
     window.addEventListener("beforeunload", () => {
       registerViolation("Закриття вкладки або вихід зі сторінки", false);
     });
@@ -861,7 +898,14 @@
     });
 
     function renderTeacherDashboard() {
-      const attempts = getAttempts();
+      const user = getSavedUser();
+      const allAttempts = getAttempts();
+
+      const attempts =
+        user?.role === "admin"
+          ? allAttempts
+          : allAttempts.filter((a) => !a.quizOwnerKey || a.quizOwnerKey === normalizeOwnerKey(user?.name));
+
       const anyFlagged = attempts.some((a) => a.minimizedOrLeft);
 
       if (anyFlagged) {
@@ -893,9 +937,16 @@
                 <strong style="font-size:15px;">${escapeHtml(a.name)}</strong>
                 <span class="code-tag" style="margin-left:8px;">${escapeHtml(a.quizCode || "-")}</span>
               </div>
-              <span class="score-pill">${
-                pts !== null ? `${pts} / ${MAX_POINTS} балів (${a.scorePercent}%)` : "У процесі"
-              }</span>
+              <div class="btn-row" style="align-items:center;">
+                <span class="score-pill">${
+                  pts !== null ? `${pts} / ${MAX_POINTS} балів (${a.scorePercent}%)` : "У процесі"
+                }</span>
+                ${
+                  user?.role === "admin"
+                    ? `<button type="button" class="danger" onclick="deleteAttemptById('${escapeAttr(a.id)}')">Видалити</button>`
+                    : ""
+                }
+              </div>
             </div>
             <div class="meta-line">
               Тест: ${escapeHtml(a.quizTitle || "")} · Екран: ${a.screen} · Старт: ${a.startedAt}${
@@ -966,7 +1017,7 @@
         const foundQuiz = getQuizzes().find((q) => q.code === normalizedCode);
 
         if (!foundQuiz) {
-          alert("Тест із таким кодом не знайдено. Перевір код у вчителя (наприклад: DEMO1).");
+          alert("Тест із таким кодом не знайдено. Перевір код у вчителя.");
           resetToAuth();
           return;
         }
