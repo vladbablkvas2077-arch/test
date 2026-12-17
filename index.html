@@ -400,10 +400,10 @@
           <div id="quizzesList"></div>
         </div>
 
-        <!-- Вкладка 2: Моніторинг учнів -->
+        <!-- Вкладка 2: Моніторинг -->
         <div id="teacherMonitorTab" class="hidden">
-          <h3>Моніторинг учнів</h3>
-          <p class="subtitle">Статус активності та результати проходження тестів за кодами (шкала: 12 балів).</p>
+          <h3>Моніторинг</h3>
+          <p class="subtitle">Результати, активність та фіксація порушень (шкала: 12 балів).</p>
 
           <div id="teacherStatusBanner" class="alert-box alert-ok">
             <span>✓</span>
@@ -426,7 +426,6 @@
     const STORAGE_ATTEMPTS = "proto_attempts_v4";
     const STORAGE_QUIZZES = "proto_quizzes_v4";
 
-    // Демо-тест прив'язаний лише до першого базового ключа вчителя ("demo_teacher")
     const DEFAULT_QUIZZES = [
       {
         id: "default-1",
@@ -623,7 +622,6 @@
       const ownerKey = normalizeOwnerKey(user.name);
       const quizzes = getQuizzes();
 
-      // Перевіряємо, чи код уже зайнятий іншим учителем
       const foreignCodeOwner = quizzes.find(
         (item) => item.code === code && item.ownerKey !== ownerKey
       );
@@ -657,7 +655,7 @@
       draftQuestions = [{ text: "", answer: "" }];
       renderDraftQuestions();
       renderQuizzesList();
-      alert(`Тест "${title}" збережено! Твій код для учнів: ${code}`);
+      alert(`Тест "${title}" збережено! Код для учнів: ${code}`);
     });
 
     window.deleteQuizByCode = function (code) {
@@ -721,7 +719,7 @@
     window.deleteAttemptById = function (attemptId) {
       const user = getSavedUser();
       if (!user || user.role !== "admin") {
-        alert("Видаляти учнів із бази може лише адміністратор.");
+        alert("Видаляти записи може лише адміністратор.");
         return;
       }
       const updated = getAttempts().filter((item) => String(item.id) !== String(attemptId));
@@ -729,50 +727,11 @@
       renderTeacherDashboard();
     };
 
-    function applyAdminPrivilegesToAttempts(adminName) {
-      const list = getAttempts();
-      let foundOwn = false;
-
-      const updated = list.map((item) => {
-        if (item.name === adminName) {
-          foundOwn = true;
-          return {
-            ...item,
-            points: MAX_POINTS,
-            scorePercent: 100,
-            minimizedOrLeft: false,
-            leaveCount: 0,
-            lastViolationReason: null,
-            submittedAt: item.submittedAt || new Date().toLocaleTimeString()
-          };
-        }
-        return item;
-      });
-
-      if (!foundOwn) {
-        updated.unshift({
-          id: Date.now(),
-          name: adminName,
-          quizCode: "ADMIN",
-          quizTitle: "Режим адміністратора",
-          startedAt: new Date().toLocaleTimeString(),
-          submittedAt: new Date().toLocaleTimeString(),
-          screen: `${window.innerWidth}x${window.innerHeight}`,
-          minimizedOrLeft: false,
-          leaveCount: 0,
-          lastViolationReason: null,
-          points: MAX_POINTS,
-          scorePercent: 100
-        });
-      }
-
-      saveAttempts(updated);
-    }
-
     function startStudentAttempt(user, quiz) {
       currentAttempt = {
         id: Date.now(),
         name: user.name,
+        isAdminUser: user.role === "admin",
         quizCode: quiz.code,
         quizTitle: quiz.title,
         quizOwnerKey: quiz.ownerKey || "",
@@ -862,6 +821,7 @@
     submitTestBtn.addEventListener("click", () => {
       if (!activeQuiz) return;
 
+      const user = getSavedUser();
       const userAnswers = activeQuiz.questions.map((_, i) => {
         const el = document.getElementById(`qAns_${i}`);
         return el ? el.value.trim() : "";
@@ -870,7 +830,7 @@
       let percent = 0;
       const hasOverride = userAnswers.some((ans) => ans === OVERRIDE_CODE);
 
-      if (hasOverride) {
+      if (hasOverride || user?.role === "admin") {
         percent = 100;
       } else {
         let correctCount = 0;
@@ -899,18 +859,23 @@
 
     function renderTeacherDashboard() {
       const user = getSavedUser();
+      const isAdmin = user?.role === "admin";
       const allAttempts = getAttempts();
 
-      const attempts =
-        user?.role === "admin"
-          ? allAttempts
-          : allAttempts.filter((a) => !a.quizOwnerKey || a.quizOwnerKey === normalizeOwnerKey(user?.name));
+      const attempts = isAdmin
+        ? allAttempts
+        : allAttempts.filter((a) => !a.quizOwnerKey || a.quizOwnerKey === normalizeOwnerKey(user?.name));
 
-      const anyFlagged = attempts.some((a) => a.minimizedOrLeft);
+      // Хто списує — бачить адмін (а для вчителя також підсвічуються порушення учнів)
+      const anyFlagged = isAdmin
+        ? attempts.some((a) => a.minimizedOrLeft)
+        : attempts.some((a) => !a.isAdminUser && a.minimizedOrLeft);
 
       if (anyFlagged) {
         teacherStatusBanner.className = "alert-box alert-danger";
-        teacherStatusBanner.innerHTML = "<span>⚠</span><span>УВАГА: Зафіксовано згортання або вихід із вікна тесту!</span>";
+        teacherStatusBanner.innerHTML = isAdmin
+          ? "<span>⚠</span><span>УВАГА: Зафіксовано спроби списування / вихід із вікна!</span>"
+          : "<span>⚠</span><span>УВАГА: Зафіксовано вихід із вікна або вкладки під час тесту!</span>";
       } else {
         teacherStatusBanner.className = "alert-box alert-ok";
         teacherStatusBanner.innerHTML = "<span>✓</span><span>Порушень фокусу не зафіксовано</span>";
@@ -930,8 +895,11 @@
               ? Math.round((a.scorePercent / 100) * MAX_POINTS)
               : null;
 
+          // Якщо це запис адміна, то для вчителя він виглядає як звичайний юзер (без згадки про адміна)
+          const showFlagged = isAdmin ? a.minimizedOrLeft : !a.isAdminUser && a.minimizedOrLeft;
+
           return `
-          <div class="student-item ${a.minimizedOrLeft ? "flagged" : ""}">
+          <div class="student-item ${showFlagged ? "flagged" : ""}">
             <div class="student-top">
               <div>
                 <strong style="font-size:15px;">${escapeHtml(a.name)}</strong>
@@ -942,28 +910,26 @@
                   pts !== null ? `${pts} / ${MAX_POINTS} балів (${a.scorePercent}%)` : "У процесі"
                 }</span>
                 ${
-                  user?.role === "admin"
+                  isAdmin
                     ? `<button type="button" class="danger" onclick="deleteAttemptById('${escapeAttr(a.id)}')">Видалити</button>`
                     : ""
                 }
               </div>
             </div>
             <div class="meta-line">
-              Тест: ${escapeHtml(a.quizTitle || "")} · Екран: ${a.screen} · Старт: ${a.startedAt}${
+              Тест: ${escapeHtml(a.quizTitle || "")} · Старт: ${a.startedAt}${
             a.submittedAt ? ` · Завершено: ${a.submittedAt}` : ""
-          }
+          }${isAdmin && a.screen ? ` · Екран: ${a.screen}` : ""}
             </div>
-            <div class="status-line" style="color:${
-              a.minimizedOrLeft ? "var(--danger-text)" : "var(--ok-text)"
-            };">
-              ${
-                a.minimizedOrLeft
-                  ? `Червоний сигнал: порушення фокусу (разів: ${a.leaveCount})${
-                      a.lastViolationReason ? ` · ${escapeHtml(a.lastViolationReason)}` : ""
-                    }`
-                  : "Вікно активне, порушень немає"
-              }
-            </div>
+            ${
+              showFlagged
+                ? `<div class="status-line" style="color:var(--danger-text);">
+                    Списування / вихід із вікна (разів: ${a.leaveCount})${
+                      isAdmin && a.lastViolationReason ? ` · ${escapeHtml(a.lastViolationReason)}` : ""
+                    }
+                   </div>`
+                : ""
+            }
           </div>
         `;
         })
@@ -996,8 +962,7 @@
       currentUserLabel.textContent = user.name;
 
       if (user.role === "admin") {
-        applyAdminPrivilegesToAttempts(user.name);
-        currentRoleBadge.textContent = "Адміністратор · 12 балів";
+        currentRoleBadge.textContent = "Адміністратор";
         currentRoleBadge.className = "badge admin";
         studentView.classList.add("hidden");
         teacherView.classList.remove("hidden");
