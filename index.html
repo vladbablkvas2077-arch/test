@@ -3,55 +3,92 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Система тестування</title>
+  <title>Система тестування v8 — Unified Studio</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0f172a; color: #e2e8f0; padding: 20px; }
-    .container { max-width: 860px; margin: 0 auto; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+    body { margin: 0; background: #0b1120; color: #e2e8f0; padding: 18px; }
+    .container { max-width: 1160px; margin: 0 auto; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 20px; margin-bottom: 16px; }
     h1, h2, h3 { margin-top: 0; }
-    label { display: block; margin: 10px 0 6px; font-size: 14px; color: #cbd5e1; }
-    input, select, button {
-      padding: 10px 12px; border-radius: 8px; border: 1px solid #475569;
-      background: #0f172a; color: #f8fafc; font-size: 15px;
+    label { display: block; margin: 10px 0 6px; font-size: 13px; color: #cbd5e1; }
+    input, select, textarea, button {
+      padding: 10px 12px; border-radius: 9px; border: 1px solid #475569;
+      background: #0f172a; color: #f8fafc; font-size: 14px;
     }
-    input, select { width: 100%; }
-    button { cursor: pointer; background: #2563eb; border-color: #2563eb; font-weight: 600; margin-top: 10px; }
+    input, select, textarea { width: 100%; }
+    button { cursor: pointer; background: #2563eb; border-color: #2563eb; font-weight: 600; }
     button:hover { background: #1d4ed8; }
     button.secondary { background: #334155; border-color: #475569; }
     button.secondary:hover { background: #475569; }
     button.danger { background: #dc2626; border-color: #dc2626; }
     button.danger:hover { background: #b91c1c; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .row > * { flex: 1; min-width: 160px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .row > * { flex: 1; min-width: 170px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .broadcast-bar {
+      background: #1d4ed8; color: #eff6ff; border: 1px solid #60a5fa;
+      border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px;
+    }
     .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #334155; }
+    .badge.admin { background: #7c3aed; color: #fff; }
+    .badge.ok { background: #14532d; color: #86efac; }
+    .badge.warn { background: #7f1d1d; color: #fca5a5; }
+    .badge.mid { background: #713f12; color: #fde047; }
     .warn { color: #f87171; font-weight: 600; }
     .ok { color: #4ade80; font-weight: 600; }
-    .question { background: #0f172a; padding: 14px; border-radius: 10px; margin-bottom: 12px; border: 1px solid #334155; }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
-    th, td { border-bottom: 1px solid #334155; padding: 10px 8px; text-align: left; }
-    th { color: #94a3b8; }
-    .hidden { display: none; }
     .muted { color: #94a3b8; font-size: 13px; }
+    .hidden { display: none; }
+    .question { background: #0f172a; padding: 14px; border-radius: 10px; margin-bottom: 12px; border: 1px solid #334155; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+    .stat { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; }
+    .stat .val { font-size: 20px; font-weight: 800; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { border-bottom: 1px solid #334155; padding: 10px 8px; text-align: left; vertical-align: middle; }
+    th { color: #94a3b8; }
+    .model-wrap { background: #090d16; border: 1px solid #334155; border-radius: 12px; padding: 12px; margin: 12px 0; }
+    canvas.model-canvas { width: 100%; max-width: 520px; height: 210px; display: block; margin: 0 auto; border-radius: 10px; cursor: grab; touch-action: none; background: radial-gradient(circle at top, #1e293b, #090d16); }
+    .menu-wrap { position: relative; display: inline-block; }
+    .dots-btn { padding: 6px 10px; background: #0f172a; border: 1px solid #475569; border-radius: 8px; font-size: 16px; line-height: 1; }
+    .menu-dropdown {
+      position: absolute; right: 0; top: 36px; min-width: 245px; z-index: 30;
+      background: #0f172a; border: 1px solid #475569; border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(0,0,0,.45); padding: 6px;
+    }
+    .menu-item { display: block; width: 100%; text-align: left; background: transparent; border: none; padding: 8px 10px; border-radius: 7px; font-weight: 500; font-size: 13px; }
+    .menu-item:hover { background: #1e293b; }
+    .menu-item.danger { color: #fca5a5; }
+    .ai-box { background: #0f172a; border: 1px dashed #60a5fa; border-radius: 10px; padding: 12px; margin-top: 10px; }
+    .term-box { background: #050811; border: 1px solid #22c55e; border-radius: 12px; padding: 14px; margin-top: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .term-log { max-height: 280px; overflow-y: auto; font-size: 13px; line-height: 1.5; color: #86efac; white-space: pre-wrap; margin-bottom: 10px; }
+    .term-row { display: flex; gap: 8px; align-items: center; }
+    .term-prefix { color: #4ade80; font-weight: 700; white-space: nowrap; }
+    .live-list { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    code.otp-code { background: #0f172a; border: 1px solid #475569; padding: 2px 6px; border-radius: 6px; color: #fde047; }
+    @media print {
+      .topbar, .term-box, #adminAuthCard, .menu-wrap, button, #filterSelect, #searchInput { display: none !important; }
+      body { background: #fff; color: #000; padding: 0; }
+      .card { background: #fff; border: 1px solid #ccc; color: #000; }
+    }
   </style>
 </head>
 <body>
   <div class="container">
+    <div class="broadcast-bar hidden" id="broadcastBar"></div>
+
     <div class="topbar">
       <div>
-        <h1 style="margin:0;">Вебтестування</h1>
-        <div class="muted" id="sessionInfo">Не авторизовано</div>
+        <h1 style="margin:0;">Вебтестування v8</h1>
+        <div class="muted" id="sessionInfo">Не авторизовано • Онлайн: 0</div>
       </div>
-      <div class="row" style="flex:0 0 auto; margin:0;">
-        <button class="secondary" style="margin:0;" onclick="logout()">Вийти</button>
+      <div class="row" style="flex:0 0 auto;">
+        <button class="secondary" onclick="logout()">Вийти</button>
       </div>
     </div>
 
     <!-- ВХІД -->
     <div class="card" id="loginCard">
       <h2>Вхід у систему</h2>
-      <label for="roleSelect">Оберіть роль</label>
+      <label for="roleSelect">Роль</label>
       <select id="roleSelect" onchange="onRoleChange()">
         <option value="student">Учень</option>
         <option value="teacher">Вчитель</option>
@@ -59,72 +96,240 @@
       </select>
 
       <div id="studentFields">
-        <label for="studentName">Ім'я / Прізвище</label>
-        <input id="studentName" placeholder="Наприклад: Влад" />
+        <label for="studentName">Ім'я та прізвище</label>
+        <input id="studentName" placeholder="Наприклад: Влад Коваль" />
 
-        <label for="quizCode">Код тесту</label>
-        <input id="quizCode" value="DEMO1" placeholder="DEMO1" />
-      </div>
-
-      <div id="passwordField" class="hidden">
-        <label for="accessPass">Пароль доступу</label>
-        <input id="accessPass" type="password" placeholder="Введіть пароль" />
-        <div class="muted" style="margin-top:6px;">
-          Тестові паролі: вчитель — <code>TEACH2026</code>, адмін — <code>ADMIN2026</code>
+        <div class="row">
+          <div>
+            <label for="openDoorKey">OpenDoor-ключ або OTP (опціонально)</label>
+            <input id="openDoorKey" type="password" placeholder="Ключ авто-12 або одноразовий OTP" />
+          </div>
+          <div>
+            <label for="quizSelect">Оберіть тест</label>
+            <select id="quizSelect"></select>
+          </div>
         </div>
       </div>
 
-      <div id="adminTestNameField" class="hidden">
-        <label for="adminRunName">Ім'я для проходження тесту адміном (авто 12 балів)</label>
-        <input id="adminRunName" placeholder="Наприклад: Адмін Перевірка" />
+      <div id="passwordField" class="hidden">
+        <label for="accessPass">Пароль або одноразовий OTP-код</label>
+        <input id="accessPass" type="password" placeholder="Введіть пароль або OTP" />
+        <div class="muted" id="authHint" style="margin-top:6px;"></div>
       </div>
 
-      <button onclick="login()">Увійти</button>
+      <button style="margin-top:14px;" onclick="login()">Увійти</button>
       <div id="loginError" class="warn" style="margin-top:10px;"></div>
     </div>
-    <!-- ПРОХОДЖЕННЯ ТЕСТУ -->
+
+    <!-- ТЕСТ -->
     <div class="card hidden" id="quizCard">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
         <h2 id="quizTitle" style="margin:0;">Тест</h2>
-        <span class="badge" id="cheatCounter">Порушень фокусу: 0</span>
+        <div class="row" style="flex:0 0 auto; gap:8px;">
+          <span class="badge" id="timerBadge">Час: 03:00</span>
+          <span class="badge" id="cheatCounter">Порушень фокусу: 0</span>
+        </div>
       </div>
-      <p class="muted" id="quizDesc">Не перемикайте вкладку та не згортайте вікно під час проходження.</p>
+
+      <div class="model-wrap">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span class="muted"><b>Інтерактивна модель:</b> тягни мишею/пальцем</span>
+          <div class="row" style="flex:0 0 auto; gap:6px;">
+            <button class="secondary" style="padding:6px 10px;" onclick="zoomModel(1.15)">+</button>
+            <button class="secondary" style="padding:6px 10px;" onclick="zoomModel(0.85)">-</button>
+            <button class="secondary" style="padding:6px 10px;" onclick="toggleSpin()">Автооберт</button>
+            <button class="secondary" style="padding:6px 10px;" onclick="resetModel()">Скинути</button>
+          </div>
+        </div>
+        <canvas id="modelCanvas" class="model-canvas" width="520" height="210"></canvas>
+      </div>
+
       <div id="questionsContainer"></div>
-      <button onclick="submitQuiz()">Завершити тест</button>
+      <button onclick="submitQuiz(false, false)">Завершити тест</button>
     </div>
 
     <!-- РЕЗУЛЬТАТ -->
     <div class="card hidden" id="resultCard">
-      <h2>Результат проходження</h2>
+      <h2>Результат</h2>
       <p id="resultSummary"></p>
-      <div class="row">
-        <button onclick="backToMenu()">Пройти ще раз / На головну</button>
+      <div id="aiFeedback" class="ai-box"></div>
+      <div id="appealBox" style="margin-top:10px;">
+        <label for="studentAppeal">Коментар / апеляція до спроби (опціонально)</label>
+        <div class="row">
+          <input id="studentAppeal" placeholder="Наприклад: завис таймер або хочу уточнити питання" />
+          <button class="secondary" style="width:auto;" type="button" onclick="attachAppeal()">Надіслати</button>
+        </div>
+        <div id="appealStatus" class="ok" style="margin-top:6px;"></div>
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button onclick="backToMenu()">Ще один тест / На головну</button>
         <button class="secondary" onclick="logout()">Змінити роль</button>
       </div>
     </div>
 
     <!-- ПАНЕЛЬ ВЧИТЕЛЯ / АДМІНА -->
     <div class="card hidden" id="panelCard">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 id="panelTitle" style="margin:0;">Панель управління</h2>
-        <div id="adminControls" class="hidden">
-          <button style="margin:0;" onclick="startAdminQuiz()">Пройти тест як Адмін (12 балів)</button>
-          <button class="danger" style="margin:0;" onclick="clearAllAttempts()">Очистити всі спроби</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <h2 id="panelTitle" style="margin:0;">Панель</h2>
+        <div class="row" style="flex:0 0 auto;">
+          <button class="secondary" onclick="exportCsv()">CSV</button>
+          <button class="secondary" onclick="exportBackupJson()">JSON бекап</button>
+          <button class="secondary" onclick="printReport()">Друк/PDF</button>
+          <button class="danger hidden" id="adminControls" onclick="clearAllAttempts()">Очистити все</button>
+        </div>
+      </div>
+      <p class="muted" id="panelHint"></p>
+
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <!-- Живі сесії учнів -->
+      <div class="card" style="background:#0f172a;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h3 style="margin:0;">Активні проходження (в реальному часі)</h3>
+          <span class="muted">Видно поточне питання та керування завершенням</span>
+        </div>
+        <div id="liveSessionsBox" class="muted" style="margin-top:8px;">Немає активних учнів.</div>
+      </div>
+
+      <!-- Хто онлайн -->
+      <div class="card" style="background:#0f172a;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h3 style="margin:0;">Хто зараз онлайн</h3>
+          <span class="muted" id="presenceMeta">Оновлення кожні 2с</span>
+        </div>
+        <div class="live-list" id="onlineList"></div>
+      </div>
+
+      <!-- Динамічні паролі та OTP (тільки адмін) -->
+      <div class="card hidden" id="adminAuthCard" style="background:#0f172a;">
+        <h3>Динамічні паролі та одноразові коди (OTP)</h3>
+        <div class="row">
+          <div>
+            <label for="secretTarget">Ціль</label>
+            <select id="secretTarget">
+              <option value="admin">Адміністратор</option>
+              <option value="teacher">Вчитель</option>
+              <option value="opendoor">OpenDoor (авто-12)</option>
+            </select>
+          </div>
+          <div>
+            <label for="newSecretVal">Новий пароль / ключ</label>
+            <input id="newSecretVal" placeholder="Введіть новий пароль..." />
+          </div>
+          <div style="flex:0 0 auto; align-self:flex-end;">
+            <button type="button" onclick="updateSecretUi()">Оновити пароль</button>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <div>
+            <label for="otpRole">Роль для одноразового OTP</label>
+            <select id="otpRole">
+              <option value="teacher">Вчитель</option>
+              <option value="admin">Адміністратор</option>
+              <option value="opendoor">OpenDoor (авто-12)</option>
+            </select>
+          </div>
+          <div>
+            <label for="otpTtl">Термін дії (хв)</label>
+            <input id="otpTtl" type="number" value="15" min="1" max="1440" />
+          </div>
+          <div style="flex:0 0 auto; align-self:flex-end;">
+            <button class="secondary" type="button" onclick="generateOtpUi()">Згенерувати OTP</button>
+          </div>
+        </div>
+
+        <div id="authStatus" class="ok" style="margin-top:8px;"></div>
+        <div id="otpListBox" style="margin-top:10px;"></div>
+      </div>
+
+      <!-- Інструменти: 3D-модель та AI -->
+      <div class="card" style="background:#0f172a;">
+        <h3>Інструменти: 3D-модель та AI-генератор</h3>
+        <div class="row">
+          <div>
+            <label for="modelShape">Форма моделі</label>
+            <select id="modelShape" onchange="changeModelShape()">
+              <option value="cube">Куб</option>
+              <option value="pyramid">Піраміда</option>
+              <option value="grid">Каркас</option>
+            </select>
+          </div>
+          <div>
+            <label for="modelColor">Колір моделі</label>
+            <input id="modelColor" type="color" value="#38bdf8" onchange="changeModelColor()" />
+          </div>
+          <div>
+            <label for="aiTopic">Тема AI-завдання</label>
+            <input id="aiTopic" placeholder="Наприклад: мережі, Ома" />
+          </div>
+          <div>
+            <label for="aiDuration">Таймер (сек)</label>
+            <input id="aiDuration" type="number" value="180" min="30" max="1800" />
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <button onclick="generateAiTask()">Згенерувати AI-тест</button>
+          <button class="secondary" onclick="generateRemedialQuiz()">AI-реванш по помилках</button>
+          <button class="secondary" onclick="assignTaskToAll()">Видати останній тест</button>
+          <button class="secondary" onclick="toggleShuffleSetting()" id="shuffleBtn">Перемішування: ВКЛ</button>
+        </div>
+        <div id="aiStatus" class="ok" style="margin-top:8px;"></div>
+        <div class="model-wrap" style="margin-top:12px;">
+          <canvas id="teacherModelCanvas" class="model-canvas" width="520" height="180"></canvas>
         </div>
       </div>
 
-      <p class="muted" id="panelHint"></p>
+      <!-- Термінал адміна -->
+      <div class="term-box hidden" id="adminTerminalBox">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <b>REMOTE ADMIN TERMINAL</b>
+          <span class="muted">help, top, online, live, finish, unlock, setpass, revoke, otp, audit, assign, give12, broadcast, clear</span>
+        </div>
+        <div class="term-log" id="termLog">Готово. Введіть 'help' або 'top'.</div>
+        <div class="term-row">
+          <span class="term-prefix">admin@web:~$</span>
+          <input id="termInput" placeholder="Введіть команду..." onkeydown="if(event.key==='Enter') runAdminCommand()" />
+          <button class="secondary" style="width:auto;" onclick="runAdminCommand()">Run</button>
+        </div>
+      </div>
+
+      <!-- Деталі учня -->
+      <div class="card hidden" id="detailsCard" style="background:#0f172a;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3 id="detailsTitle" style="margin:0;">Розбір</h3>
+          <button class="secondary" style="padding:6px 10px;" onclick="closeDetails()">Закрити</button>
+        </div>
+        <div id="detailsBody" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="filterSelect">Фільтр</label>
+          <select id="filterSelect" onchange="renderAttemptsTable(session?.role === 'admin')">
+            <option value="all">Усі спроби</option>
+            <option value="risk">Ризик (фокус або &lt;75%)</option>
+            <option value="locked">Заблоковані по часу</option>
+            <option value="high">90% і вище</option>
+          </select>
+        </div>
+        <div>
+          <label for="searchInput">Пошук за ім'ям</label>
+          <input id="searchInput" placeholder="Ім'я..." oninput="renderAttemptsTable(session?.role === 'admin')" />
+        </div>
+      </div>
 
       <table>
         <thead>
           <tr>
             <th>Учасник</th>
-            <th>Код</th>
+            <th>Тест</th>
             <th>Бали</th>
             <th>%</th>
-            <th>Списування / Фокус</th>
             <th>Час</th>
-            <th id="actionsHeader" class="hidden">Дії</th>
+            <th>Фокус</th>
+            <th>Статус</th>
+            <th>⋮</th>
           </tr>
         </thead>
         <tbody id="attemptsBody"></tbody>
@@ -133,307 +338,677 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "test_system_attempts_v1";
-    const PASSWORDS = {
-      teacher: "TEACH2026",
-      admin: "ADMIN2026"
-    };
+    const ATTEMPTS_KEY = "test_v8_attempts";
+    const QUIZZES_KEY = "test_v8_quizzes";
+    const ASSIGNED_KEY = "test_v8_assigned";
+    const SHUFFLE_KEY = "test_v8_shuffle";
+    const MODEL_KEY = "test_v8_model";
+    const SECRETS_KEY = "test_v8_secrets_v1";
+    const OTPS_KEY = "test_v8_otps_v1";
+    const PRESENCE_KEY = "test_v8_presence";
+    const BROADCAST_KEY = "test_v8_broadcast";
+    const AUDIT_KEY = "test_v8_audit_log";
+    const LIVE_SESSIONS_KEY = "test_v8_live_sessions";
 
-    const QUIZZES = {
+    const BOOTSTRAP_SECRETS = { admin: "ADMIN2026", teacher: "TEACH2026", opendoor: "admin12" };
+    const DEFAULT_QUIZZES = {
       DEMO1: {
-        title: "Базовий тест (DEMO1)",
-        maxScore: 12,
+        title: "Базовий тест (DEMO1)", durationSec: 180,
         questions: [
-          {
-            id: "q1",
-            text: "1. Скільки буде 2 + 2 * 2?",
-            points: 6,
-            options: ["6", "8", "4", "12"],
-            correct: "6"
-          },
-          {
-            id: "q2",
-            text: "2. Який протокол шифрує вебтрафік?",
-            points: 6,
-            options: ["http", "https", "ftp", "smtp"],
-            correct: "https"
-          }
+          { id: "q1", text: "Скільки буде 2 + 2 * 2?", points: 6, options: ["6", "8", "4", "12"], correct: "6" },
+          { id: "q2", text: "Який протокол шифрує вебтрафік?", points: 6, options: ["http", "https", "ftp", "smtp"], correct: "https" }
         ]
       }
     };
 
-    let session = null; // { role, name, quizCode, isAdminRun }
+    const tabId = "tab_" + Math.random().toString(36).slice(2, 8);
+    const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("test_v8_bus") : null;
+
+    let session = null;
+    let activeQuizCode = "DEMO1";
     let cheatCount = 0;
     let quizActive = false;
+    let secondsLeft = 180;
+    let elapsedSec = 0;
+    let timerInterval = null;
+    let openMenuId = null;
+    let lastAttemptId = null;
 
-    function getAttempts() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      } catch {
-        return [];
-      }
+    let modelState = { shape: "cube", color: "#38bdf8", rotX: 0.5, rotY: 0.7, scale: 1, autoSpin: true };
+    try { const s = JSON.parse(localStorage.getItem(MODEL_KEY) || "null"); if (s) modelState = { ...modelState, ...s }; } catch {}
+
+    function getAuditLog() { try { return JSON.parse(localStorage.getItem(AUDIT_KEY) || "[]"); } catch { return []; } }
+    function logAudit(action, detail = "") {
+      const entry = { ts: new Date().toLocaleTimeString("uk-UA"), actor: session ? `${session.role}:${session.name}` : "system", action, detail };
+      localStorage.setItem(AUDIT_KEY, JSON.stringify([entry, ...getAuditLog()].slice(0, 120)));
     }
 
-    function saveAttempts(list) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    function loadSecrets() {
+      try { const raw = JSON.parse(localStorage.getItem(SECRETS_KEY) || "null"); if (raw && typeof raw === "object") return raw; } catch {}
+      localStorage.setItem(SECRETS_KEY, JSON.stringify(BOOTSTRAP_SECRETS));
+      return { ...BOOTSTRAP_SECRETS };
+    }
+    function saveSecrets(s) { localStorage.setItem(SECRETS_KEY, JSON.stringify(s)); updateAuthHint(); }
+    function setSecret(target, value) {
+      if (!["admin", "teacher", "opendoor"].includes(target)) return false;
+      const secrets = loadSecrets();
+      secrets[target] = String(value || "").trim();
+      saveSecrets(secrets);
+      logAudit("setpass", target);
+      return true;
     }
 
+    function loadOtps() { try { return JSON.parse(localStorage.getItem(OTPS_KEY) || "[]"); } catch { return []; } }
+    function saveOtps(list) { localStorage.setItem(OTPS_KEY, JSON.stringify(list)); renderOtpList(); }
+    function createOtp(role, ttlMinutes = 15) {
+      if (!["admin", "teacher", "opendoor"].includes(role)) return null;
+      const rand = Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(2, 8);
+      const item = { code: "OTP-" + rand, role, expiresAt: Date.now() + Math.max(1, Number(ttlMinutes) || 15) * 60000, used: false };
+      const list = loadOtps(); list.unshift(item); saveOtps(list);
+      logAudit("otp_gen", `${role}:${item.code}`);
+      return item;
+    }
+    function consumeOtp(code, expectedRole) {
+      const clean = String(code || "").trim().toUpperCase();
+      if (!clean) return false;
+      const list = loadOtps(); const now = Date.now();
+      const found = list.find(o => o.code === clean && !o.used && o.expiresAt > now && (!expectedRole || o.role === expectedRole));
+      if (!found) return false;
+      found.used = true; found.usedAt = new Date().toLocaleTimeString("uk-UA");
+      saveOtps(list);
+      return found;
+    }
+    function verifySecretOrOtp(inputVal, role) {
+      const val = String(inputVal || "").trim();
+      if (!val) return { ok: false };
+      const secrets = loadSecrets();
+      if (secrets[role] && val === secrets[role]) return { ok: true, mode: "dynamic_password" };
+      const otp = consumeOtp(val, role);
+      if (otp) return { ok: true, mode: "otp", code: otp.code };
+      return { ok: false };
+    }
+    function updateAuthHint() {
+      const el = document.getElementById("authHint");
+      const s = loadSecrets();
+      if (el) el.textContent = `Динамічні паролі (admin: ${s.admin ? "акт" : "вимк"}, teacher: ${s.teacher ? "акт" : "вимк"}) + одноразові OTP.`;
+    }
+    function updateSecretUi() {
+      const target = document.getElementById("secretTarget").value;
+      const val = document.getElementById("newSecretVal").value.trim();
+      const status = document.getElementById("authStatus");
+      if (!val) { status.className = "warn"; status.textContent = "Введіть значення."; return; }
+      setSecret(target, val);
+      document.getElementById("newSecretVal").value = "";
+      status.className = "ok"; status.textContent = `Оновлено пароль/ключ для «${target}».`;
+    }
+    function generateOtpUi() {
+      const role = document.getElementById("otpRole").value;
+      const ttl = Number(document.getElementById("otpTtl").value) || 15;
+      const otp = createOtp(role, ttl);
+      document.getElementById("authStatus").innerHTML = `OTP для <b>${role}</b>: <code class="otp-code">${otp.code}</code> (${ttl} хв, 1 раз).`;
+    }
+    function renderOtpList() {
+      const box = document.getElementById("otpListBox");
+      if (!box) return;
+      const now = Date.now();
+      const list = loadOtps().slice(0, 8);
+      box.innerHTML = list.length
+        ? list.map(o => `<span class="badge" style="margin:2px;">${o.code} (${o.role}) — ${o.used ? "ВИКОРИСТАНО" : (o.expiresAt <= now ? "ПРОСТРОЧЕНО" : "АКТИВНИЙ")}</span>`).join("")
+        : `<div class="muted">Активних OTP немає.</div>`;
+    }
+
+    function saveModelState() { localStorage.setItem(MODEL_KEY, JSON.stringify(modelState)); }
+    function loadQuizzes() { try { const q = JSON.parse(localStorage.getItem(QUIZZES_KEY) || "null"); return q && Object.keys(q).length ? q : { ...DEFAULT_QUIZZES }; } catch { return { ...DEFAULT_QUIZZES }; } }
+    function saveQuizzes(q) { localStorage.setItem(QUIZZES_KEY, JSON.stringify(q)); populateQuizSelect(); }
+    function getAttempts() { try { return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || "[]"); } catch { return []; } }
+    function saveAttempts(list) { localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(list)); }
+    function isShuffleEnabled() { return localStorage.getItem(SHUFFLE_KEY) !== "0"; }
+
+    // Живі сесії
+    function getLiveSessions() { try { return JSON.parse(localStorage.getItem(LIVE_SESSIONS_KEY) || "{}"); } catch { return {}; } }
+    function saveLiveSessions(map) { localStorage.setItem(LIVE_SESSIONS_KEY, JSON.stringify(map)); }
+    function publishLiveProgress(questionIndex, questionTotal) {
+      if (!session || session.role !== "student" || !quizActive) return;
+      const map = getLiveSessions();
+      const prev = map[tabId] || {};
+      map[tabId] = {
+        sessionId: tabId, name: session.name, quizCode: activeQuizCode,
+        currentQuestion: questionIndex + 1, totalQuestions: questionTotal,
+        cheatCount, elapsedSec, forceFinish: Boolean(prev.forceFinish), updatedAt: Date.now()
+      };
+      saveLiveSessions(map);
+      channel?.postMessage({ type: "live_progress", payload: map[tabId] });
+    }
+    function clearLiveSession() {
+      const map = getLiveSessions();
+      delete map[tabId];
+      saveLiveSessions(map);
+      channel?.postMessage({ type: "live_remove", sessionId: tabId });
+    }
+    function forceFinishStudent(sessionId) {
+      const map = getLiveSessions();
+      if (!map[sessionId]) return;
+      map[sessionId].forceFinish = true;
+      saveLiveSessions(map);
+      channel?.postMessage({ type: "force_finish", sessionId });
+      logAudit("force_finish", `${map[sessionId].name} (${map[sessionId].quizCode})`);
+      renderLiveSessionsPanel();
+    }
+    function checkForceFinish() {
+      if (!quizActive || session?.role !== "student") return;
+      if (getLiveSessions()[tabId]?.forceFinish) submitQuiz(false, true);
+    }
+    function renderLiveSessionsPanel() {
+      const box = document.getElementById("liveSessionsBox");
+      if (!box) return;
+      const now = Date.now();
+      const active = Object.values(getLiveSessions()).filter(s => now - s.updatedAt < 15000 && !s.forceFinish);
+      if (!active.length) { box.innerHTML = `<span class="muted">Немає учнів, які зараз проходять тест.</span>`; return; }
+      box.innerHTML = active.map(s => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #1e293b; flex-wrap:wrap;">
+          <div>
+            <b>${escapeHtml(s.name)}</b> • <code>${escapeHtml(s.quizCode)}</code> •
+            <span class="badge">Питання ${s.currentQuestion}/${s.totalQuestions}</span>
+            <span class="muted">(${s.elapsedSec}с, фокус: ${s.cheatCount})</span>
+          </div>
+          <button class="danger" style="padding:6px 10px;" onclick="forceFinishStudent('${s.sessionId}')">Завершити тест</button>
+        </div>
+      `).join("");
+    }
+
+    // Присутність та оголошення
+    function getActivePresence() {
+      const now = Date.now(); let map = {};
+      try { map = JSON.parse(localStorage.getItem(PRESENCE_KEY) || "{}"); } catch {}
+      const alive = {};
+      Object.entries(map).forEach(([k, v]) => { if (now - v.ts < 6000) alive[k] = v; });
+      return alive;
+    }
+    function heartbeat() {
+      const alive = getActivePresence();
+      alive[tabId] = { tabId, role: session ? session.role : "guest", name: session ? session.name : "Гість", activity: quizActive ? `Тест ${activeQuizCode}` : (session?.role === "admin" ? "Панель/Термінал" : "Меню"), ts: Date.now() };
+      localStorage.setItem(PRESENCE_KEY, JSON.stringify(alive));
+      renderPresence(alive);
+      renderLiveSessionsPanel();
+    }
+    function renderPresence(alive = getActivePresence()) {
+      const list = Object.values(alive);
+      const students = list.filter(x => x.role === "student").length;
+      const teachers = list.filter(x => x.role === "teacher").length;
+      const admins = list.filter(x => x.role === "admin").length;
+      const base = session ? `Роль: ${session.role} | Ім'я: ${session.name}` : "Не авторизовано";
+      document.getElementById("sessionInfo").textContent = `${base} • Онлайн: ${list.length} (учнів: ${students}, вчителів: ${teachers}, адмінів: ${admins})`;
+      const box = document.getElementById("onlineList");
+      if (box) box.innerHTML = list.length ? list.map(x => `<span class="badge ${x.role === "admin" ? "admin" : ""}">${escapeHtml(x.role)}: ${escapeHtml(x.name)} (${escapeHtml(x.activity)})</span>`).join("") : `<span class="muted">Немає активних вкладок</span>`;
+    }
+    function setBroadcast(msg) {
+      localStorage.setItem(BROADCAST_KEY, JSON.stringify({ text: msg, ts: Date.now() }));
+      renderBroadcast();
+      channel?.postMessage({ type: "broadcast", text: msg });
+      logAudit("broadcast", msg);
+    }
+    function renderBroadcast() {
+      const bar = document.getElementById("broadcastBar");
+      try { const b = JSON.parse(localStorage.getItem(BROADCAST_KEY) || "null"); if (b && b.text) { bar.textContent = `📢 Оголошення адміна: ${b.text}`; bar.classList.remove("hidden"); } else bar.classList.add("hidden"); } catch { bar.classList.add("hidden"); }
+    }
+
+    function populateQuizSelect() {
+      const quizzes = loadQuizzes(); const sel = document.getElementById("quizSelect");
+      const assigned = localStorage.getItem(ASSIGNED_KEY) || "DEMO1";
+      sel.innerHTML = "";
+      Object.entries(quizzes).forEach(([code, q]) => {
+        const opt = document.createElement("option"); opt.value = code; opt.textContent = `${q.title} (${q.durationSec || 180}с)`;
+        if (code === assigned) opt.selected = true; sel.appendChild(opt);
+      });
+    }
+    function toggleShuffleSetting() {
+      const next = isShuffleEnabled() ? "0" : "1";
+      localStorage.setItem(SHUFFLE_KEY, next);
+      document.getElementById("shuffleBtn").textContent = `Перемішування: ${next === "1" ? "ВКЛ" : "ВИКЛ"}`;
+    }
     function onRoleChange() {
       const role = document.getElementById("roleSelect").value;
       document.getElementById("studentFields").classList.toggle("hidden", role !== "student");
       document.getElementById("passwordField").classList.toggle("hidden", role === "student");
-      document.getElementById("adminTestNameField").classList.toggle("hidden", role !== "admin");
       document.getElementById("loginError").textContent = "";
     }
 
     function login() {
       const role = document.getElementById("roleSelect").value;
-      const errEl = document.getElementById("loginError");
-      errEl.textContent = "";
+      const errEl = document.getElementById("loginError"); errEl.textContent = "";
 
       if (role === "student") {
         const name = document.getElementById("studentName").value.trim();
-        const code = document.getElementById("quizCode").value.trim().toUpperCase();
-        if (!name) {
-          errEl.textContent = "Введіть ім'я.";
+        const keyInput = document.getElementById("openDoorKey").value.trim();
+        const code = document.getElementById("quizSelect").value || "DEMO1";
+        if (!name) { errEl.textContent = "Введіть ім'я та прізвище."; return; }
+
+        if (keyInput) {
+          const check = verifySecretOrOtp(keyInput, "opendoor");
+          if (!check.ok) { errEl.textContent = "Невірний, прострочений або використаний OpenDoor/OTP ключ."; return; }
+          const quizzes = loadQuizzes(); const attempts = getAttempts();
+          Object.keys(quizzes).forEach((qCode) => {
+            attempts.unshift({
+              id: "od_" + qCode + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+              name, quizCode: qCode, score: 12, maxScore: 12, percent: 100, elapsedSec: 0, cheatCount: 0,
+              status: "Авто-12", note: `OpenDoor (${check.mode})`, isAdminAttempt: true, hiddenFromTeacher: true,
+              mistakes: [], draftAnswers: {}, lockedByTimeout: false, createdAt: new Date().toLocaleTimeString("uk-UA")
+            });
+          });
+          saveAttempts(attempts);
+          session = { role: "opendoor12", name };
+          heartbeat();
+          hideAllCards();
+          document.getElementById("resultCard").classList.remove("hidden");
+          document.getElementById("appealBox").classList.add("hidden");
+          document.getElementById("resultSummary").innerHTML = `Учасник: <b>${escapeHtml(name)}</b><br/>Авторизація (${check.mode}): <span class="ok">12 / 12 (100%)</span> зараховано по всіх тестах.`;
+          document.getElementById("aiFeedback").innerHTML = `<b>OpenDoor:</b> Тільки 12 балів, запис прихований від вчителя.`;
           return;
         }
-        if (!QUIZZES[code]) {
-          errEl.textContent = "Невідомий код тесту. Використайте DEMO1.";
-          return;
+
+        session = { role: "student", name };
+        heartbeat();
+
+        // Якщо вчитель розблокував останню спробу по часу для цього учня — відновлюємо відповіді й бонус часу
+        const grantAttempt = getAttempts().find(a => a.name === name && a.quizCode === code && a.unlockGrant && !a.unlockGrant.consumed);
+        if (grantAttempt) {
+          grantAttempt.unlockGrant.consumed = true;
+          saveAttempts(getAttempts());
+          startQuiz(code, { extraSeconds: grantAttempt.unlockGrant.bonusSec || 60, resumeAnswers: grantAttempt.draftAnswers || {} });
+        } else {
+          startQuiz(code);
         }
-        session = { role: "student", name, quizCode: code, isAdminRun: false };
-        updateTopbar();
-        startQuiz(code);
         return;
       }
 
       const pass = document.getElementById("accessPass").value;
-      if (pass !== PASSWORDS[role]) {
-        errEl.textContent = "Невірний пароль.";
-        return;
-      }
-
-      if (role === "teacher") {
-        session = { role: "teacher", name: "Вчитель", quizCode: "DEMO1", isAdminRun: false };
-        updateTopbar();
-        showPanel();
-        return;
-      }
-
-      if (role === "admin") {
-        const adminRunName = document.getElementById("adminRunName").value.trim() || "Адміністратор";
-        session = { role: "admin", name: adminRunName, quizCode: "DEMO1", isAdminRun: true };
-        updateTopbar();
-        showPanel();
-      }
+      const check = verifySecretOrOtp(pass, role);
+      if (!check.ok) { errEl.textContent = "Невірний, прострочений або використаний пароль/OTP."; return; }
+      session = { role, name: role === "admin" ? "Адміністратор" : "Вчитель", authMode: check.mode };
+      heartbeat();
+      showPanel();
     }
 
-    function startAdminQuiz() {
-      if (!session || session.role !== "admin") return;
-      const customName = document.getElementById("adminRunName")?.value.trim();
-      if (customName) session.name = customName;
-      session.isAdminRun = true;
-      updateTopbar();
-      startQuiz("DEMO1");
-    }
-
-    function startQuiz(code) {
-      const quiz = QUIZZES[code];
-      cheatCount = 0;
+    function startQuiz(code, options = {}) {
+      const quizzes = loadQuizzes();
+      const quiz = quizzes[code] || Object.values(quizzes)[0];
+      activeQuizCode = code; cheatCount = 0; elapsedSec = 0;
+      secondsLeft = (quiz.durationSec || 180) + (options.extraSeconds || 0);
       quizActive = true;
-      document.getElementById("cheatCounter").textContent = "Порушень фокусу: 0";
+      heartbeat();
+
       document.getElementById("quizTitle").textContent = quiz.title;
+      document.getElementById("cheatCounter").textContent = "Порушень фокусу: 0";
+      renderTimer();
 
       const container = document.getElementById("questionsContainer");
       container.innerHTML = "";
-
-      quiz.questions.forEach((q) => {
+      quiz.questions.forEach((q, idx) => {
         const div = document.createElement("div");
         div.className = "question";
-        div.innerHTML = <div style="font-weight:600; margin-bottom:8px;">${q.text} (${q.points} балів)</div>;
-
-        q.options.forEach((opt) => {
-          const id = ${q.id}_${opt};
-          const label = document.createElement("label");
-          label.style.display = "flex";
-          label.style.alignItems = "center";
-          label.style.gap = "8px";
-          label.style.cursor = "pointer";
-          label.innerHTML = <input type="radio" name="${q.id}" value="${opt}" style="width:auto; margin:0;" /> <span>${opt}</span>;
-          div.appendChild(label);
+        div.innerHTML = `<div style="font-weight:600; margin-bottom:8px;">${idx + 1}. ${escapeHtml(q.text)} (${q.points} балів)</div>`;
+        const opts = isShuffleEnabled() ? [...q.options].sort(() => Math.random() - 0.5) : q.options;
+        opts.forEach((opt) => {
+          const lbl = document.createElement("label");
+          lbl.style.display = "flex"; lbl.style.alignItems = "center"; lbl.style.gap = "8px"; lbl.style.cursor = "pointer";
+          lbl.innerHTML = `<input type="radio" name="${q.id}" value="${escapeHtml(opt)}" style="width:auto; margin:0;" /> <span>${escapeHtml(opt)}</span>`;
+          div.appendChild(lbl);
         });
-
         container.appendChild(div);
       });
+
+      if (options.resumeAnswers) {
+        Object.entries(options.resumeAnswers).forEach(([qId, val]) => {
+          if (!val) return;
+          const r = container.querySelector(`input[name="${qId}"][value="${CSS.escape(val)}"]`);
+          if (r) r.checked = true;
+        });
+      }
+
+      publishLiveProgress(0, quiz.questions.length);
+      container.onchange = (e) => {
+        const radio = e.target.closest('input[type="radio"]');
+        if (!radio) return;
+        const idx = quiz.questions.findIndex(q => q.id === radio.name);
+        if (idx >= 0) publishLiveProgress(idx, quiz.questions.length);
+      };
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!quizActive) return;
+        elapsedSec += 1; secondsLeft -= 1; renderTimer();
+        if (elapsedSec % 3 === 0) {
+          const checked = [...container.querySelectorAll('input[type="radio"]:checked')].pop();
+          const idx = checked ? Math.max(0, quiz.questions.findIndex(q => q.id === checked.name)) : 0;
+          publishLiveProgress(idx, quiz.questions.length);
+        }
+        if (secondsLeft <= 0) submitQuiz(true, false);
+      }, 1000);
 
       hideAllCards();
       document.getElementById("quizCard").classList.remove("hidden");
     }
 
-    function submitQuiz() {
-      if (!session) return;
-      quizActive = false;
+    function renderTimer() {
+      const m = String(Math.floor(Math.max(0, secondsLeft) / 60)).padStart(2, "0");
+      const s = String(Math.max(0, secondsLeft) % 60).padStart(2, "0");
+      document.getElementById("timerBadge").textContent = `Час: ${m}:${s}`;
+    }
 
-      const quiz = QUIZZES[session.quizCode] || QUIZZES.DEMO1;
-      let score = 0;
+    function submitQuiz(byTimeout, forcedByTeacher) {
+      if (!session) return;
+      quizActive = false; clearInterval(timerInterval); clearLiveSession(); heartbeat();
+
+      const quizzes = loadQuizzes();
+      const quiz = quizzes[activeQuizCode] || Object.values(quizzes)[0];
+      let rawScore = 0;
+      const mistakes = [];
+      const draftAnswers = {};
 
       quiz.questions.forEach((q) => {
-        const selected = document.querySelector(input[name="${q.id}"]:checked);
-        if (selected && selected.value === q.correct) {
-          score += q.points;
-        }
+        const sel = document.querySelector(`input[name="${q.id}"]:checked`);
+        const userAns = sel ? sel.value : "Не обрано";
+        draftAnswers[q.id] = sel ? sel.value : null;
+        if (userAns === q.correct) rawScore += q.points;
+        else mistakes.push({ question: q.text, userAns, correct: q.correct });
       });
 
-      const isAdminAttempt = session.role === "admin" || session.isAdminRun === true;
-
-      // Якщо проходить адміністратор — автоматично ставимо 12 балів
-      if (isAdminAttempt) {
-        score = 12;
-      }
-
-      const maxScore = 12;
-      const percent = Math.round((score / maxScore) * 100);
+      const score = Math.min(12, rawScore);
+      const percent = Math.round((score / 12) * 100);
+      const isLockedByTime = Boolean(byTimeout && !forcedByTeacher);
 
       const attempt = {
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        name: session.name,
-        quizCode: session.quizCode,
-        score,
-        maxScore,
-        percent,
-        cheatCount,
-        isAdminAttempt,
-        createdAt: new Date().toLocaleTimeString("uk-UA")
+        name: session.name, quizCode: activeQuizCode, score, maxScore: 12, percent,
+        elapsedSec, cheatCount,
+        status: isLockedByTime ? "Заблоковано (час)" : (forcedByTeacher ? "Завершено вчителем" : "Новий"),
+        lockedByTimeout: isLockedByTime, unlockGrant: null, draftAnswers,
+        note: "", appeal: "", isAdminAttempt: false, hiddenFromTeacher: false,
+        mistakes, createdAt: new Date().toLocaleTimeString("uk-UA")
       };
 
-      const attempts = getAttempts();
-      attempts.unshift(attempt);
-      saveAttempts(attempts);
+      lastAttemptId = attempt.id;
+      const attempts = getAttempts(); attempts.unshift(attempt); saveAttempts(attempts);
 
       hideAllCards();
       document.getElementById("resultCard").classList.remove("hidden");
-      document.getElementById("resultSummary").innerHTML = 
+      document.getElementById("appealBox").classList.remove("hidden");
+      document.getElementById("appealStatus").textContent = "";
+      document.getElementById("resultSummary").innerHTML = `
         Учасник: <b>${escapeHtml(attempt.name)}</b><br/>
-        Результат: <span class="ok">${attempt.score} / ${attempt.maxScore} (${attempt.percent}%)</span><br/>
-        Порушень фокусу: <b>${attempt.cheatCount}</b>
-      ;
-    }function showPanel() {
-      if (!session) return;
-      quizActive = false;
-      hideAllCards();
-      document.getElementById("panelCard").classList.remove("hidden");
+        Результат: <span class="ok">${score} / 12 (${percent}%)</span> • Статус: <b>${escapeHtml(attempt.status)}</b><br/>
+        Час: <b>${elapsedSec}с</b> | Порушень фокусу: <b>${cheatCount}</b>
+      `;
+      document.getElementById("aiFeedback").innerHTML = mistakes.length
+        ? `<b>AI-розбір:</b><ul>` + mistakes.map(m => `<li>${escapeHtml(m.question)} — <i>${escapeHtml(m.userAns)}</i> (правильно: <b>${escapeHtml(m.correct)}</b>)</li>`).join("") + `</ul>`
+        : `<b>AI-розбір:</b> Помилок немає.`;
+    }
 
+    function attachAppeal() {
+      const inp = document.getElementById("studentAppeal");
+      const text = (inp.value || "").trim();
+      if (!text || !lastAttemptId) return;
+      saveAttempts(getAttempts().map(a => a.id === lastAttemptId ? { ...a, appeal: text } : a));
+      inp.value = "";
+      document.getElementById("appealStatus").textContent = "Коментар прикріплено.";
+    }
+
+    function unlockAttemptForEdit(attemptId, bonusSec = 60) {
+      const list = getAttempts();
+      const target = list.find(a => a.id === attemptId);
+      if (!target) return;
+      target.lockedByTimeout = false;
+      target.status = "Розблоковано";
+      target.unlockGrant = { bonusSec, grantedAt: Date.now(), consumed: false };
+      saveAttempts(list);
+      logAudit("unlock_attempt", `${target.name} (+${bonusSec}s)`);
+      channel?.postMessage({ type: "unlock_quiz", studentName: target.name, quizCode: target.quizCode, bonusSec, draftAnswers: target.draftAnswers || {} });
+      renderAttemptsTable(session?.role === "admin");
+      alert(`Учня ${target.name} розблоковано (+${bonusSec}с).`);
+    }
+
+    function generateAiTask() {
+      const topic = (document.getElementById("aiTopic").value || "Загальна тема").trim();
+      const durationSec = Math.max(30, Number(document.getElementById("aiDuration").value) || 180);
+      const code = "AI_" + Math.random().toString(36).slice(2, 5).toUpperCase();
+      const quizzes = loadQuizzes();
+      quizzes[code] = {
+        title: `AI: ${topic}`, durationSec,
+        questions: [
+          { id: "q1", text: `Ключовий принцип у «${topic}»?`, points: 6, options: ["Контроль", "Випадковість", "Ігнор", "Немає"], correct: "Контроль" },
+          { id: "q2", text: `Перший крок діагностики у «${topic}»?`, points: 6, options: ["Перевірка логів", "Злам", "Скидання", "Нічого"], correct: "Перевірка логів" }
+        ]
+      };
+      saveQuizzes(quizzes); logAudit("ai_quiz", code);
+      document.getElementById("aiStatus").textContent = `Додано тест ${code}.`;
+    }
+
+    function generateRemedialQuiz() {
+      const freq = {};
+      getAttempts().forEach(a => (a.mistakes || []).forEach(m => { freq[m.question] = (freq[m.question] || 0) + 1; }));
+      const top = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([text], i) => ({
+        id: "rem_" + i, text: `Повтор: ${text}`, points: 4,
+        options: ["Правильний варіант", "Варіант Б", "Варіант В", "Варіант Г"], correct: "Правильний варіант"
+      }));
+      if (!top.length) { document.getElementById("aiStatus").textContent = "Немає накопичених помилок для реванш-тесту."; return; }
+      const quizzes = loadQuizzes(); const code = "FIX_" + Math.random().toString(36).slice(2, 5).toUpperCase();
+      quizzes[code] = { title: "Робота над помилками класу", durationSec: 240, questions: top };
+      saveQuizzes(quizzes); logAudit("remedial_quiz", code);
+      document.getElementById("aiStatus").textContent = `Створено реванш-тест ${code}.`;
+    }
+
+    function assignTaskToAll() {
+      const codes = Object.keys(loadQuizzes());
+      const latest = codes[codes.length - 1] || "DEMO1";
+      localStorage.setItem(ASSIGNED_KEY, latest); populateQuizSelect(); logAudit("assign", latest);
+      document.getElementById("aiStatus").textContent = `Видано тест ${latest}.`;
+    }
+
+    function showPanel() {
+      if (!session || (session.role !== "admin" && session.role !== "teacher")) return;
+      quizActive = false; clearInterval(timerInterval); heartbeat();
+      hideAllCards(); document.getElementById("panelCard").classList.remove("hidden"); closeDetails();
       const isAdmin = session.role === "admin";
-      document.getElementById("panelTitle").textContent = isAdmin
-        ? "Панель адміністратора (повний доступ)"
-        : "Панель вчителя (моніторинг учнів)";
-
-      document.getElementById("panelHint").textContent = isAdmin
-        ? "Ви бачите всі спроби, включно з адмінськими, та можете видаляти записи."
-        : "Відображаються результати учнів. Спроби адміністратора приховані.";
-
+      document.getElementById("panelTitle").textContent = isAdmin ? "Панель адміністратора" : "Панель вчителя";
+      document.getElementById("panelHint").textContent = isAdmin ? "Повний доступ + живі сесії + розблокування + OTP + термінал." : "Результати учнів. Записи OpenDoor приховані.";
       document.getElementById("adminControls").classList.toggle("hidden", !isAdmin);
-      document.getElementById("actionsHeader").classList.toggle("hidden", !isAdmin);
+      document.getElementById("adminAuthCard").classList.toggle("hidden", !isAdmin);
+      document.getElementById("adminTerminalBox").classList.toggle("hidden", !isAdmin);
+      document.getElementById("modelShape").value = modelState.shape;
+      document.getElementById("modelColor").value = modelState.color;
+      document.getElementById("shuffleBtn").textContent = `Перемішування: ${isShuffleEnabled() ? "ВКЛ" : "ВИКЛ"}`;
+      renderOtpList(); renderLiveSessionsPanel(); renderAttemptsTable(isAdmin);
+    }
 
-      renderAttemptsTable(isAdmin);
+    function getClientLoadMetrics() {
+      const alive = Object.values(getActivePresence());
+      const quizzes = loadQuizzes(); const attempts = getAttempts();
+      const storageBytes = Object.keys(localStorage).reduce((sum, k) => sum + k.length + (localStorage.getItem(k) || "").length, 0);
+      const estLoad = Math.min(100, alive.length * 14 + Math.round(storageBytes / 4096) + 5);
+      return { online: alive.length, students: alive.filter(x => x.role === "student").length, teachers: alive.filter(x => x.role === "teacher").length, admins: alive.filter(x => x.role === "admin").length, testsCount: Object.keys(quizzes).length, attemptsCount: attempts.length, storageKB: (storageBytes / 1024).toFixed(1), estLoad };
+    }
+    function termPrint(line) { const log = document.getElementById("termLog"); log.textContent += "\n" + line; log.scrollTop = log.scrollHeight; }
+
+    function runAdminCommand() {
+      if (session?.role !== "admin") return;
+      const input = document.getElementById("termInput"); const raw = input.value.trim(); if (!raw) return;
+      input.value = ""; termPrint(`$ ${raw}`);
+      const parts = raw.split(/\s+/); const cmd = parts[0].toLowerCase(); const m = getClientLoadMetrics();
+
+      if (cmd === "help") termPrint("top | online | live | finish <NAME> | unlock <NAME> [sec] | setpass <role> <val> | revoke <role> | otp gen|list|revoke | audit | assign <CODE> | give12 <NAME> | broadcast <msg> | clear");
+      else if (cmd === "top") termPrint(`load=${m.estLoad}% | online=${m.online} (stu=${m.students}, tch=${m.teachers}, adm=${m.admins}) | tests=${m.testsCount} | attempts=${m.attemptsCount} | storage=${m.storageKB}KB`);
+      else if (cmd === "online") { const list = Object.values(getActivePresence()); termPrint(list.length ? list.map(x => `${x.role}:${x.name}[${x.activity}]`).join(", ") : "none"); }
+      else if (cmd === "live") { const list = Object.values(getLiveSessions()); termPrint(list.length ? list.map(s => `${s.name} Q${s.currentQuestion}/${s.totalQuestions}`).join(" | ") : "no active quizzes"); }
+      else if (cmd === "finish" && parts[1]) {
+        const targetName = parts.slice(1).join(" ").toLowerCase();
+        const entry = Object.values(getLiveSessions()).find(s => s.name.toLowerCase().includes(targetName));
+        if (entry) { forceFinishStudent(entry.sessionId); termPrint(`force finished: ${entry.name}`); } else termPrint("active student not found");
+      } else if (cmd === "unlock" && parts[1]) {
+        const bonus = Number(parts[parts.length - 1]) > 0 && parts.length > 2 ? Number(parts.pop()) : 60;
+        const targetName = parts.slice(1).join(" ").toLowerCase();
+        const att = getAttempts().find(a => a.name.toLowerCase().includes(targetName));
+        if (att) { unlockAttemptForEdit(att.id, bonus); termPrint(`unlocked: ${att.name} (+${bonus}s)`); } else termPrint("attempt not found");
+      } else if (cmd === "setpass" && parts[1] && parts[2]) termPrint(setSecret(parts[1].toLowerCase(), parts.slice(2).join(" ")) ? `${parts[1]} updated` : "invalid target");
+      else if (cmd === "revoke" && parts[1]) termPrint(setSecret(parts[1].toLowerCase(), "") ? `${parts[1]} revoked` : "invalid target");
+      else if (cmd === "otp" && parts[1] === "gen") { const o = createOtp((parts[2] || "teacher").toLowerCase(), Number(parts[3] || 15)); termPrint(o ? `OTP: ${o.code} (${o.role})` : "invalid role"); }
+      else if (cmd === "otp" && parts[1] === "list") { const list = loadOtps(); termPrint(list.length ? list.map(o => `${o.code}:${o.role}:${o.used ? "used" : "active"}`).join(" | ") : "empty"); }
+      else if (cmd === "otp" && parts[1] === "revoke" && parts[2]) { saveOtps(loadOtps().filter(o => o.code !== parts[2].toUpperCase())); termPrint(`revoked ${parts[2]}`); }
+      else if (cmd === "audit") { const log = getAuditLog().slice(0, 10); termPrint(log.length ? log.map(e => `[${e.ts}] ${e.actor} ${e.action} ${e.detail}`).join("\n") : "empty"); }
+      else if (cmd === "assign" && parts[1]) { localStorage.setItem(ASSIGNED_KEY, parts[1].toUpperCase()); populateQuizSelect(); termPrint(`assigned -> ${parts[1].toUpperCase()}`); }
+      else if (cmd === "give12" && parts[1]) {
+        const name = parts.slice(1).join(" "); const code = localStorage.getItem(ASSIGNED_KEY) || "DEMO1";
+        const att = getAttempts(); att.unshift({ id: "cmd12_" + Date.now(), name, quizCode: code, score: 12, maxScore: 12, percent: 100, elapsedSec: 0, cheatCount: 0, status: "Перевірено", note: "terminal give12", draftAnswers: {}, isAdminAttempt: false, hiddenFromTeacher: false, mistakes: [], createdAt: new Date().toLocaleTimeString("uk-UA") });
+        saveAttempts(att); renderAttemptsTable(true); logAudit("give12", name); termPrint(`granted 12/12 to ${name}`);
+      } else if (cmd === "broadcast" && parts[1]) { setBroadcast(parts.slice(1).join(" ")); termPrint("broadcast sent"); }
+      else if (cmd === "clear") { saveAttempts([]); renderAttemptsTable(true); logAudit("clear_attempts"); termPrint("attempts cleared"); }
+      else termPrint("unknown command. Type 'help'.");
+    }
+
+    function renderStats(list) {
+      const m = getClientLoadMetrics(); const count = list.length;
+      const avg = count ? Math.round(list.reduce((s, a) => s + a.percent, 0) / count) : 0;
+      const cheats = list.filter(a => a.cheatCount > 0).length;
+      document.getElementById("statsGrid").innerHTML = `
+        <div class="stat"><div class="muted">Онлайн</div><div class="val">${m.online}</div></div>
+        <div class="stat"><div class="muted">Тестів</div><div class="val">${m.testsCount}</div></div>
+        <div class="stat"><div class="muted">Спроб</div><div class="val">${count}</div></div>
+        <div class="stat"><div class="muted">Середній %</div><div class="val">${avg}%</div></div>
+        <div class="stat"><div class="muted">Списування</div><div class="val">${cheats}</div></div>
+        <div class="stat"><div class="muted">Навантаження</div><div class="val">${m.estLoad}%</div></div>
+      `;
     }
 
     function renderAttemptsTable(isAdmin) {
-      const tbody = document.getElementById("attemptsBody");
-      tbody.innerHTML = "";
-
+      const tbody = document.getElementById("attemptsBody"); tbody.innerHTML = "";
       const all = getAttempts();
-      // Вчитель не бачить спроби адміністратора
-      const visible = isAdmin ? all : all.filter((item) => !item.isAdminAttempt);
+      let visible = isAdmin ? all : all.filter(item => !item.hiddenFromTeacher && !item.isAdminAttempt);
+      renderStats(visible);
 
-      if (visible.length === 0) {
-        tbody.innerHTML = <tr><td colspan="${isAdmin ? 7 : 6}" class="muted">Записів поки немає.</td></tr>;
-        return;
-      }
+      const filter = document.getElementById("filterSelect")?.value || "all";
+      const query = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
+      if (filter === "risk") visible = visible.filter(a => a.cheatCount > 0 || a.percent < 75);
+      if (filter === "locked") visible = visible.filter(a => a.lockedByTimeout);
+      if (filter === "high") visible = visible.filter(a => a.percent >= 90);
+      if (query) visible = visible.filter(a => a.name.toLowerCase().includes(query));
+
+      if (!visible.length) { tbody.innerHTML = `<tr><td colspan="8" class="muted">Записів немає.</td></tr>`; return; }
 
       visible.forEach((item) => {
         const tr = document.createElement("tr");
-        const cheatLabel = item.cheatCount > 0
-          ? <span class="warn">Так (${item.cheatCount})</span>
-          : <span class="ok">Ні</span>;
-
-        const adminTag = isAdmin && item.isAdminAttempt
-          ?  <span class="badge">ADMIN</span>
-          : "";
-
-        tr.innerHTML = 
-          <td>${escapeHtml(item.name)}${adminTag}</td>
+        const adminBadge = isAdmin && item.isAdminAttempt ? ` <span class="badge admin">OPENDOOR</span>` : "";
+        const trafficBadge = (item.cheatCount > 0 || item.percent < 75) ? "warn" : (item.percent >= 90 ? "ok" : "mid");
+        tr.innerHTML = `
+          <td>${escapeHtml(item.name)}${adminBadge}</td>
           <td>${escapeHtml(item.quizCode)}</td>
-          <td><b>${item.score}</b> / ${item.maxScore}</td>
-          <td>${item.percent}%</td>
-          <td>${cheatLabel}</td>
-          <td>${escapeHtml(item.createdAt)}</td>
-          ${isAdmin ? <td><button class="danger" style="padding:6px 10px; margin:0;" onclick="deleteAttempt('${item.id}')">Видалити</button></td> : ""}
-        ;
+          <td><b>${item.score}</b> / 12</td>
+          <td><span class="badge ${trafficBadge}">${item.percent}%</span></td>
+          <td>${item.elapsedSec || 0}с</td>
+          <td>${item.cheatCount > 0 ? `<span class="warn">${item.cheatCount}</span>` : `<span class="ok">0</span>`}</td>
+          <td>${escapeHtml(item.status || "Новий")}</td>
+          <td>
+            <div class="menu-wrap">
+              <button class="dots-btn" onclick="toggleMenu(event, '${item.id}')">⋮</button>
+              <div class="menu-dropdown hidden" id="menu_${item.id}">
+                <button class="menu-item" onclick="inspectAttempt('${item.id}')">Розбір помилок</button>
+                <button class="menu-item" onclick="unlockAttemptForEdit('${item.id}', 60)">Розблокувати для зміни (+60с)</button>
+                <button class="menu-item" onclick="setAttemptStatus('${item.id}', 'Перевірено')">Перевірено</button>
+                <button class="menu-item" onclick="addNote('${item.id}')">Коментар</button>
+                ${isAdmin ? `<button class="menu-item danger" onclick="deleteAttempt('${item.id}')">Видалити</button>` : ""}
+              </div>
+            </div>
+          </td>
+        `;
         tbody.appendChild(tr);
       });
     }
 
-    function deleteAttempt(id) {
-      if (!session || session.role !== "admin") return;
-      const updated = getAttempts().filter((item) => item.id !== id);
-      saveAttempts(updated);
-      renderAttemptsTable(true);
-    }
+    function setAttemptStatus(id, status) { saveAttempts(getAttempts().map(a => a.id === id ? { ...a, status } : a)); renderAttemptsTable(session?.role === "admin"); }
+    function addNote(id) { const list = getAttempts(); const t = list.find(a => a.id === id); if (!t) return; const note = prompt("Коментар:", t.note || ""); if (note === null) return; t.note = note; saveAttempts(list); inspectAttempt(id); }
 
-    function clearAllAttempts() {
-      if (!session || session.role !== "admin") return;
-      saveAttempts([]);
-      renderAttemptsTable(true);
+    function exportCsv() {
+      const isAdmin = session?.role === "admin";
+      const visible = getAttempts().filter(a => isAdmin || (!a.hiddenFromTeacher && !a.isAdminAttempt));
+      const rows = [["Name", "Quiz", "Score", "Percent", "TimeSec", "Cheats", "Status", "Note", "Appeal"]];
+      visible.forEach(a => rows.push([a.name, a.quizCode, a.score, a.percent, a.elapsedSec || 0, a.cheatCount || 0, a.status || "", a.note || "", a.appeal || ""]));
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = "results.csv"; link.click(); URL.revokeObjectURL(url);
+      logAudit("export_csv");
     }
-
-    function backToMenu() {
-      if (!session) return;
-      if (session.role === "student") {
-        startQuiz(session.quizCode);
-      } else {
-        showPanel();
-      }
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), quizzes: loadQuizzes(), attempts: getAttempts(), audit: getAuditLog() }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "quiz-backup.json"; a.click(); URL.revokeObjectURL(url);
+      logAudit("export_json");
     }
+    function printReport() { logAudit("print_report"); window.print(); }
 
-    function logout() {
-      session = null;
-      quizActive = false;
-      updateTopbar();
-      hideAllCards();
-      document.getElementById("loginCard").classList.remove("hidden");
+    function toggleMenu(e, id) { e.stopPropagation(); if (openMenuId && openMenuId !== id) document.getElementById("menu_" + openMenuId)?.classList.add("hidden"); const el = document.getElementById("menu_" + id); if (!el) return; el.classList.toggle("hidden"); openMenuId = el.classList.contains("hidden") ? null : id; }
+    document.addEventListener("click", () => { if (openMenuId) { document.getElementById("menu_" + openMenuId)?.classList.add("hidden"); openMenuId = null; } });
+    function inspectAttempt(id) {
+      const item = getAttempts().find(a => a.id === id); if (!item) return;
+      document.getElementById("detailsCard").classList.remove("hidden");
+      document.getElementById("detailsTitle").textContent = `Розбір: ${item.name} (${item.quizCode})`;
+      const meta = [item.note ? `Коментар: <b>${escapeHtml(item.note)}</b>` : "", item.appeal ? `Апеляція учня: <b>${escapeHtml(item.appeal)}</b>` : ""].filter(Boolean).join("<br/>");
+      const body = !item.mistakes?.length ? `<span class="ok">Помилок немає (${item.score}/12).</span>` : "<ul>" + item.mistakes.map(m => `<li><b>${escapeHtml(m.question)}</b> — <i>${escapeHtml(m.userAns)}</i> (правильно: <b>${escapeHtml(m.correct)}</b>)</li>`).join("") + "</ul>";
+      document.getElementById("detailsBody").innerHTML = (meta ? `<p class="muted">${meta}</p>` : "") + body;
     }
+    function closeDetails() { document.getElementById("detailsCard").classList.add("hidden"); }
+    function deleteAttempt(id) { if (session?.role !== "admin") return; saveAttempts(getAttempts().filter(a => a.id !== id)); renderAttemptsTable(true); closeDetails(); }
+    function clearAllAttempts() { if (session?.role !== "admin") return; saveAttempts([]); renderAttemptsTable(true); closeDetails(); }
+    function backToMenu() { if (!session) return; if (session.role === "student") startQuiz(activeQuizCode); else logout(); }
+    function logout() { session = null; quizActive = false; clearInterval(timerInterval); clearLiveSession(); heartbeat(); hideAllCards(); document.getElementById("loginCard").classList.remove("hidden"); }
+    function hideAllCards() { ["loginCard", "quizCard", "resultCard", "panelCard"].forEach(id => document.getElementById(id).classList.add("hidden")); }
+    function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m])); }
 
-    function hideAllCards() {
-      ["loginCard", "quizCard", "resultCard", "panelCard"].forEach((id) => {
-        document.getElementById(id).classList.add("hidden");
-      });
+    function changeModelShape() { modelState.shape = document.getElementById("modelShape").value; saveModelState(); }
+    function changeModelColor() { modelState.color = document.getElementById("modelColor").value; saveModelState(); }
+    function zoomModel(f) { modelState.scale = Math.max(0.5, Math.min(2, modelState.scale * f)); saveModelState(); }
+    function toggleSpin() { modelState.autoSpin = !modelState.autoSpin; saveModelState(); }
+    function resetModel() { modelState.rotX = 0.5; modelState.rotY = 0.7; modelState.scale = 1; saveModelState(); }
+    function project3D(x, y, z, w, h) {
+      const cosY = Math.cos(modelState.rotY), sinY = Math.sin(modelState.rotY), cosX = Math.cos(modelState.rotX), sinX = Math.sin(modelState.rotX);
+      const x1 = x * cosY - z * sinY, z1 = x * sinY + z * cosY, y1 = y * cosX - z1 * sinX, z2 = y * sinX + z1 * cosX;
+      const fov = 260 / (260 + z2 + 90);
+      return [w / 2 + x1 * fov * modelState.scale, h / 2 + y1 * fov * modelState.scale];
     }
-
-    function updateTopbar() {
-      const el = document.getElementById("sessionInfo");
-      if (!session) {
-        el.textContent = "Не авторизовано";
-        return;
-      }
-      el.textContent = Роль: ${session.role} | Ім'я: ${session.name};
+    function drawModelOnCanvas(canvas) {
+      if (!canvas || canvas.offsetParent === null) return;
+      const ctx = canvas.getContext("2d"), w = canvas.width, h = canvas.height; ctx.clearRect(0, 0, w, h);
+      const s = 50;
+      const verts = modelState.shape === "pyramid" ? [[-s,s,-s],[s,s,-s],[s,s,s],[-s,s,s],[0,-s,0]] : [[-s,-s,-s],[s,-s,-s],[s,s,-s],[-s,s,-s],[-s,-s,s],[s,-s,s],[s,s,s],[-s,s,s]];
+      const edges = modelState.shape === "pyramid" ? [[0,1],[1,2],[2,3],[3,0],[0,4],[1,4],[2,4],[3,4]] : [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+      const pts = verts.map(v => project3D(v[0], v[1], v[2], w, h));
+      ctx.strokeStyle = modelState.color; ctx.lineWidth = modelState.shape === "grid" ? 1.5 : 2.5;
+      edges.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(pts[a][0], pts[a][1]); ctx.lineTo(pts[b][0], pts[b][1]); ctx.stroke(); });
     }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+    function bindDrag(canvas) {
+      if (!canvas) return; let dragging = false, lx = 0, ly = 0;
+      canvas.addEventListener("pointerdown", e => { dragging = true; modelState.autoSpin = false; lx = e.clientX; ly = e.clientY; });
+      window.addEventListener("pointerup", () => { dragging = false; });
+      window.addEventListener("pointermove", e => { if (!dragging) return; modelState.rotY += (e.clientX - lx) * 0.012; modelState.rotX += (e.clientY - ly) * 0.012; lx = e.clientX; ly = e.clientY; saveModelState(); });
     }
+    bindDrag(document.getElementById("modelCanvas")); bindDrag(document.getElementById("teacherModelCanvas"));
+    setInterval(() => { if (modelState.autoSpin) modelState.rotY += 0.015; drawModelOnCanvas(document.getElementById("modelCanvas")); drawModelOnCanvas(document.getElementById("teacherModelCanvas")); }, 30);
 
-    document.addEventListener("visibilitychange", () => {
-      if (quizActive && document.hidden) {
-        cheatCount += 1;
-        document.getElementById("cheatCounter").textContent = Порушень фокусу: ${cheatCount};
+    document.addEventListener("visibilitychange", () => { if (quizActive && document.hidden) { cheatCount += 1; document.getElementById("cheatCounter").textContent = `Порушень фокусу: ${cheatCount}`; } });
+    channel?.addEventListener("message", (ev) => {
+      if (ev.data?.type === "broadcast") renderBroadcast();
+      if (ev.data?.type === "force_finish" && ev.data.sessionId === tabId) checkForceFinish();
+      if (ev.data?.type === "live_progress" || ev.data?.type === "live_remove") renderLiveSessionsPanel();
+      if (ev.data?.type === "unlock_quiz" && session?.role === "student" && ev.data.studentName === session.name) {
+        startQuiz(ev.data.quizCode || activeQuizCode, { extraSeconds: ev.data.bonusSec || 60, resumeAnswers: ev.data.draftAnswers || {} });
       }
     });
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === BROADCAST_KEY) renderBroadcast();
+      if (ev.key === PRESENCE_KEY) renderPresence();
+      if (ev.key === OTPS_KEY) renderOtpList();
+      if (ev.key === SECRETS_KEY) updateAuthHint();
+      if (ev.key === LIVE_SESSIONS_KEY) { checkForceFinish(); renderLiveSessionsPanel(); }
+    });
 
-    onRoleChange();
+    setInterval(heartbeat, 2000);
+    loadSecrets(); populateQuizSelect(); updateAuthHint(); renderOtpList(); renderBroadcast(); heartbeat(); onRoleChange();
   </script>
 </body>
 </html>
