@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Вебтестування v11 — Test Manager & Thinking AI</title>
+  <title>Вебтестування v12 — Unified Studio</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #0b1120; color: #e2e8f0; padding: 18px; }
@@ -65,8 +65,9 @@
     .live-list { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
     code.otp-code { background: #0f172a; border: 1px solid #475569; padding: 2px 6px; border-radius: 6px; color: #fde047; }
     .quiz-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #1e293b; flex-wrap: wrap; }
+    .changelog-list { max-height: 220px; overflow-y: auto; font-size: 13px; line-height: 1.55; }
     @media print {
-      .topbar, .term-box, #adminAuthCard, .menu-wrap, button, #filterSelect, #searchInput { display: none !important; }
+      .topbar, .term-box, #adminAuthCard, #changelogCard, .menu-wrap, button, #filterSelect, #searchInput { display: none !important; }
       body { background: #fff; color: #000; padding: 0; }
       .card { background: #fff; border: 1px solid #ccc; color: #000; }
     }
@@ -78,7 +79,7 @@
 
     <div class="topbar">
       <div>
-        <h1 style="margin:0;">Вебтестування v11</h1>
+        <h1 style="margin:0;">Вебтестування v12</h1>
         <div class="muted" id="sessionInfo">Не авторизовано • Онлайн: 0</div>
       </div>
       <div class="row" style="flex:0 0 auto;">
@@ -98,23 +99,23 @@
 
       <div id="studentFields">
         <label for="studentName">Ім'я та прізвище</label>
-        <input id="studentName" placeholder="Наприклад: Влад" />
+        <input id="studentName" placeholder="" autocomplete="off" />
 
         <div class="row">
           <div>
-            <label for="openDoorKey">OpenDoor-ключ або OTP (опціонально)</label>
-            <input id="openDoorKey" type="password" placeholder="admin12 або одноразовий OTP" />
+            <label for="openDoorKey">OTP</label>
+            <input id="openDoorKey" type="password" placeholder="" autocomplete="off" />
           </div>
           <div>
-            <label for="quizSelect">Оберіть тест</label>
-            <select id="quizSelect"></select>
+            <label for="quizCodeInput">Код тесту від вчителя</label>
+            <input id="quizCodeInput" placeholder="" autocomplete="off" />
           </div>
         </div>
       </div>
 
       <div id="passwordField" class="hidden">
-        <label for="accessPass">Пароль або одноразовий OTP-код</label>
-        <input id="accessPass" type="password" placeholder="Введіть пароль або OTP" />
+        <label for="accessPass">Пароль або OTP</label>
+        <input id="accessPass" type="password" placeholder="" autocomplete="off" />
         <div class="muted" id="authHint" style="margin-top:6px;"></div>
       </div>
 
@@ -155,9 +156,9 @@
       <p id="resultSummary"></p>
       <div id="aiFeedback" class="ai-box"></div>
       <div id="appealBox" style="margin-top:10px;">
-        <label for="studentAppeal">Коментар / апеляція до спроби (опціонально)</label>
+        <label for="studentAppeal">Коментар / апеляція</label>
         <div class="row">
-          <input id="studentAppeal" placeholder="Наприклад: завис таймер або питання неточне" />
+          <input id="studentAppeal" placeholder="" autocomplete="off" />
           <button class="secondary" style="width:auto;" type="button" onclick="attachAppeal()">Надіслати</button>
         </div>
         <div id="appealStatus" class="ok" style="margin-top:6px;"></div>
@@ -182,6 +183,18 @@
       <p class="muted" id="panelHint"></p>
 
       <div class="stats-grid" id="statsGrid"></div>
+
+      <!-- Лічильник та журнал змін системи (тільки адмін) -->
+      <div class="card hidden" id="changelogCard" style="background:#0f172a;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h3 style="margin:0;">Зміни системи</h3>
+          <div class="row" style="flex:0 0 auto; gap:6px;">
+            <span class="badge admin" id="changelogCount">Змін: 0</span>
+            <button class="secondary" style="padding:5px 10px;" type="button" onclick="recordVersionSnapshot()">+ Зафіксувати v12</button>
+          </div>
+        </div>
+        <div id="changelogList" class="changelog-list muted" style="margin-top:8px;"></div>
+      </div>
 
       <!-- Менеджер тестів -->
       <div class="card" style="background:#0f172a;">
@@ -226,12 +239,12 @@
             <select id="secretTarget">
               <option value="admin">Адміністратор</option>
               <option value="teacher">Вчитель</option>
-              <option value="opendoor">OpenDoor (авто-12)</option>
+              <option value="opendoor">OpenDoor</option>
             </select>
           </div>
           <div>
             <label for="newSecretVal">Новий пароль / ключ</label>
-            <input id="newSecretVal" placeholder="Введіть новий пароль..." />
+            <input id="newSecretVal" placeholder="" autocomplete="off" />
           </div>
           <div style="flex:0 0 auto; align-self:flex-end;">
             <button type="button" onclick="updateSecretUi()">Оновити пароль</button>
@@ -244,7 +257,7 @@
             <select id="otpRole">
               <option value="teacher">Вчитель</option>
               <option value="admin">Адміністратор</option>
-              <option value="opendoor">OpenDoor (авто-12)</option>
+              <option value="opendoor">OpenDoor</option>
             </select>
           </div>
           <div>
@@ -266,7 +279,7 @@
         <div class="row">
           <div>
             <label for="geminiApiKey">Gemini API Key (тільки в пам'яті, не в Git)</label>
-            <input id="geminiApiKey" type="password" placeholder="AIza..." oninput="sessionAiKey = this.value.trim()" />
+            <input id="geminiApiKey" type="password" placeholder="" autocomplete="off" oninput="sessionAiKey = this.value.trim()" />
           </div>
           <div>
             <label for="aiModelSelect">Модель</label>
@@ -300,7 +313,7 @@
           </div>
           <div>
             <label for="aiTopic">Тема (фізика, інформатика, історія України...)</label>
-            <input id="aiTopic" placeholder="Наприклад: фізика та інформатика, історія Землі" />
+            <input id="aiTopic" placeholder="" autocomplete="off" />
           </div>
           <div>
             <label for="aiBaseScale">Шкала оцінювання</label>
@@ -334,14 +347,14 @@
         <div class="row">
           <div>
             <label for="manualCode">Код тесту</label>
-            <input id="manualCode" placeholder="Наприклад: PHYS16" />
+            <input id="manualCode" placeholder="" autocomplete="off" />
           </div>
           <div>
             <label for="manualTitle">Назва тесту</label>
-            <input id="manualTitle" placeholder="Наприклад: Фізика та інформатика" />
+            <input id="manualTitle" placeholder="" autocomplete="off" />
           </div>
           <div>
-            <label for="manualScale">Базова шкала (напр. 12)</label>
+            <label for="manualScale">Базова шкала</label>
             <input id="manualScale" type="number" value="12" min="1" max="100" />
           </div>
           <div>
@@ -350,7 +363,7 @@
           </div>
         </div>
         <label for="manualQuestionsText">Питання (1 рядок = Питання | вар1, вар2, вар3, вар4 | правильний | бали)</label>
-        <textarea id="manualQuestionsText" rows="3" placeholder="Закон Ома для ділянки кола? | I=U/R, I=U*R, U=I/R, R=U*I | I=U/R | 8&#10;Складність бінарного пошуку? | O(log n), O(n), O(n^2), O(1) | O(log n) | 8"></textarea>
+        <textarea id="manualQuestionsText" rows="3"></textarea>
         <div class="row" style="margin-top:10px;">
           <button type="button" onclick="saveManualQuiz(false)">Зберегти / оновити тест</button>
           <button class="secondary" type="button" onclick="saveManualQuiz(true)">Зберегти і видати всім</button>
@@ -363,12 +376,12 @@
       <div class="term-box hidden" id="adminTerminalBox">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
           <b>REMOTE ADMIN TERMINAL</b>
-          <span class="muted">help, top, online, live, finish, unlock, delquiz, setpass, revoke, otp, audit, assign, give12, broadcast, clear</span>
+          <span class="muted">help, top, online, live, finish, unlock, delquiz, setpass, revoke, otp, audit, changes, assign, give12, broadcast, clear</span>
         </div>
         <div class="term-log" id="termLog">Готово. Введіть 'help' або 'top'.</div>
         <div class="term-row">
           <span class="term-prefix">admin@web:~$</span>
-          <input id="termInput" placeholder="Введіть команду..." onkeydown="if(event.key==='Enter') runAdminCommand()" />
+          <input id="termInput" placeholder="" autocomplete="off" onkeydown="if(event.key==='Enter') runAdminCommand()" />
           <button class="secondary" style="width:auto;" onclick="runAdminCommand()">Run</button>
         </div>
       </div>
@@ -394,7 +407,7 @@
         </div>
         <div>
           <label for="searchInput">Пошук за ім'ям</label>
-          <input id="searchInput" placeholder="Ім'я..." oninput="renderAttemptsTable(session?.role === 'admin')" />
+          <input id="searchInput" placeholder="" autocomplete="off" oninput="renderAttemptsTable(session?.role === 'admin')" />
         </div>
       </div>
 
@@ -417,17 +430,18 @@
   </div>
 
   <script>
-    const ATTEMPTS_KEY = "test_v11_attempts";
-    const QUIZZES_KEY = "test_v11_quizzes";
-    const ASSIGNED_KEY = "test_v11_assigned";
-    const SHUFFLE_KEY = "test_v11_shuffle";
-    const MODEL_KEY = "test_v11_model";
-    const SECRETS_KEY = "test_v11_secrets_v1";
-    const OTPS_KEY = "test_v11_otps_v1";
-    const PRESENCE_KEY = "test_v11_presence";
-    const BROADCAST_KEY = "test_v11_broadcast";
-    const AUDIT_KEY = "test_v11_audit_log";
-    const LIVE_SESSIONS_KEY = "test_v11_live_sessions";
+    const ATTEMPTS_KEY = "test_v12_attempts";
+    const QUIZZES_KEY = "test_v12_quizzes";
+    const ASSIGNED_KEY = "test_v12_assigned";
+    const SHUFFLE_KEY = "test_v12_shuffle";
+    const MODEL_KEY = "test_v12_model";
+    const SECRETS_KEY = "test_v12_secrets_v1";
+    const OTPS_KEY = "test_v12_otps_v1";
+    const PRESENCE_KEY = "test_v12_presence";
+    const BROADCAST_KEY = "test_v12_broadcast";
+    const AUDIT_KEY = "test_v12_audit_log";
+    const LIVE_SESSIONS_KEY = "test_v12_live_sessions";
+    const CHANGELOG_KEY = "test_v12_changelog";
 
     const BOOTSTRAP_SECRETS = { admin: "ADMIN2026", teacher: "TEACH2026", opendoor: "admin12" };
     const DEFAULT_QUIZZES = {
@@ -441,7 +455,7 @@
     };
 
     const tabId = "tab_" + Math.random().toString(36).slice(2, 8);
-    const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("test_v11_bus") : null;
+    const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("test_v12_bus") : null;
 
     let session = null;
     let sessionAiKey = "";
@@ -456,6 +470,29 @@
 
     let modelState = { shape: "cube", color: "#38bdf8", rotX: 0.5, rotY: 0.7, scale: 1, autoSpin: true };
     try { const s = JSON.parse(localStorage.getItem(MODEL_KEY) || "null"); if (s) modelState = { ...modelState, ...s }; } catch {}
+
+    function getChangelog() { try { return JSON.parse(localStorage.getItem(CHANGELOG_KEY) || "[]"); } catch { return []; } }
+    function addChangelog(summary) {
+      const list = getChangelog();
+      const entry = { num: list.length + 1, summary, ts: new Date().toLocaleTimeString("uk-UA") };
+      list.unshift(entry);
+      localStorage.setItem(CHANGELOG_KEY, JSON.stringify(list.slice(0, 200)));
+      renderChangelog();
+    }
+    function renderChangelog() {
+      const list = getChangelog();
+      const countEl = document.getElementById("changelogCount");
+      const box = document.getElementById("changelogList");
+      if (countEl) countEl.textContent = `Змін: ${list.length}`;
+      if (box) {
+        box.innerHTML = list.length
+          ? list.map(i => `<div><b>#${i.num}</b> [${escapeHtml(i.ts)}] — ${escapeHtml(i.summary)}</div>`).join("")
+          : "Записів змін поки немає.";
+      }
+    }
+    function recordVersionSnapshot() {
+      addChangelog("v12: ручний код тесту, чистий OTP-вхід, Gemini Thinking AI, менеджер тестів і журнал змін");
+    }
 
     function getAuditLog() { try { return JSON.parse(localStorage.getItem(AUDIT_KEY) || "[]"); } catch { return []; } }
     function logAudit(action, detail = "") {
@@ -475,6 +512,7 @@
       secrets[target] = String(value || "").trim();
       saveSecrets(secrets);
       logAudit("setpass", target);
+      addChangelog(`Оновлено пароль/ключ для «${target}»`);
       return true;
     }
 
@@ -486,6 +524,7 @@
       const item = { code: "OTP-" + rand, role, expiresAt: Date.now() + Math.max(1, Number(ttlMinutes) || 15) * 60000, used: false };
       const list = loadOtps(); list.unshift(item); saveOtps(list);
       logAudit("otp_gen", `${role}:${item.code}`);
+      addChangelog(`Згенеровано OTP для ${role} (${ttlMinutes} хв)`);
       return item;
     }
     function consumeOtp(code, expectedRole) {
@@ -510,7 +549,7 @@
     function updateAuthHint() {
       const el = document.getElementById("authHint");
       const s = loadSecrets();
-      if (el) el.textContent = `Динамічні паролі (admin: ${s.admin ? "акт" : "вимк"}, teacher: ${s.teacher ? "акт" : "вимк"}) + одноразові OTP.`;
+      if (el) el.textContent = `Динамічні паролі (admin: ${s.admin ? "акт" : "вимк"}, teacher: ${s.teacher ? "акт" : "вимк"}) + OTP.`;
     }
     function updateSecretUi() {
       const target = document.getElementById("secretTarget").value;
@@ -544,7 +583,6 @@
       localStorage.setItem(QUIZZES_KEY, JSON.stringify(q));
       const assigned = localStorage.getItem(ASSIGNED_KEY);
       if (!assigned || !q[assigned]) localStorage.setItem(ASSIGNED_KEY, Object.keys(q)[0]);
-      populateQuizSelect();
       renderQuizzesList();
       renderStats(getVisibleAttempts(session?.role === "admin"));
     }
@@ -558,6 +596,7 @@
       delete quizzes[code];
       saveQuizzes(quizzes);
       logAudit("delete_quiz", code);
+      addChangelog(`Видалено тест ${code}`);
     }
 
     function editQuizInForm(code) {
@@ -577,9 +616,9 @@
     function assignSpecificQuiz(code) {
       if (!loadQuizzes()[code]) return;
       localStorage.setItem(ASSIGNED_KEY, code);
-      populateQuizSelect();
       renderQuizzesList();
       logAudit("assign_quiz", code);
+      addChangelog(`Призначено тест ${code}`);
     }
 
     function exportQuizzesJson() {
@@ -601,6 +640,7 @@
           const merged = { ...loadQuizzes(), ...parsed };
           saveQuizzes(merged);
           logAudit("import_quizzes", `${Object.keys(parsed).length} tests`);
+          addChangelog(`Імпортовано тестів: ${Object.keys(parsed).length}`);
           alert("Тести імпортовано.");
         } catch (err) { alert("Помилка імпорту: " + err.message); }
       };
@@ -613,6 +653,7 @@
       localStorage.setItem(ASSIGNED_KEY, "DEMO1");
       saveQuizzes({ ...DEFAULT_QUIZZES });
       logAudit("reset_quizzes");
+      addChangelog("Скинуто каталог тестів до DEMO1");
     }
 
     function renderQuizzesList() {
@@ -671,6 +712,7 @@
       saveLiveSessions(map);
       channel?.postMessage({ type: "force_finish", sessionId });
       logAudit("force_finish", `${map[sessionId].name} (${map[sessionId].quizCode})`);
+      addChangelog(`Примусово завершено тест для ${map[sessionId].name}`);
       renderLiveSessionsPanel();
     }
     function checkForceFinish() {
@@ -724,25 +766,18 @@
       renderBroadcast();
       channel?.postMessage({ type: "broadcast", text: msg });
       logAudit("broadcast", msg);
+      addChangelog(`Оголошення: ${msg}`);
     }
     function renderBroadcast() {
       const bar = document.getElementById("broadcastBar");
       try { const b = JSON.parse(localStorage.getItem(BROADCAST_KEY) || "null"); if (b && b.text) { bar.textContent = `📢 Оголошення адміна: ${b.text}`; bar.classList.remove("hidden"); } else bar.classList.add("hidden"); } catch { bar.classList.add("hidden"); }
     }
 
-    function populateQuizSelect() {
-      const quizzes = loadQuizzes(); const sel = document.getElementById("quizSelect");
-      const assigned = localStorage.getItem(ASSIGNED_KEY) || "DEMO1";
-      sel.innerHTML = "";
-      Object.entries(quizzes).forEach(([code, q]) => {
-        const opt = document.createElement("option"); opt.value = code; opt.textContent = `${q.title} (${q.durationSec || 180}с)`;
-        if (code === assigned) opt.selected = true; sel.appendChild(opt);
-      });
-    }
     function toggleShuffleSetting() {
       const next = isShuffleEnabled() ? "0" : "1";
       localStorage.setItem(SHUFFLE_KEY, next);
       document.getElementById("shuffleBtn").textContent = `Перемішування: ${next === "1" ? "ВКЛ" : "ВИКЛ"}`;
+      addChangelog(`Перемішування варіантів: ${next === "1" ? "ВКЛ" : "ВИКЛ"}`);
     }
     function onRoleChange() {
       const role = document.getElementById("roleSelect").value;
@@ -758,12 +793,12 @@
       if (role === "student") {
         const name = document.getElementById("studentName").value.trim();
         const keyInput = document.getElementById("openDoorKey").value.trim();
-        const code = document.getElementById("quizSelect").value || "DEMO1";
+        const code = (document.getElementById("quizCodeInput").value || "").trim().toUpperCase();
         if (!name) { errEl.textContent = "Введіть ім'я та прізвище."; return; }
 
         if (keyInput) {
           const check = verifySecretOrOtp(keyInput, "opendoor");
-          if (!check.ok) { errEl.textContent = "Невірний, прострочений або використаний OpenDoor/OTP ключ."; return; }
+          if (!check.ok) { errEl.textContent = "Невірний або використаний OTP."; return; }
           const quizzes = loadQuizzes(); const attempts = getAttempts();
           Object.keys(quizzes).forEach((qCode) => {
             const scaleScore = quizzes[qCode]?.scaleScore || 12;
@@ -782,6 +817,12 @@
           document.getElementById("appealBox").classList.add("hidden");
           document.getElementById("resultSummary").innerHTML = `Учасник: <b>${escapeHtml(name)}</b><br/>Авторизація (${check.mode}): <span class="ok">12 / 12 (100%)</span> зараховано по всіх тестах.`;
           document.getElementById("aiFeedback").innerHTML = `<b>OpenDoor:</b> Тільки 12 балів, запис прихований від вчителя.`;
+          return;
+        }
+
+        const quizzes = loadQuizzes();
+        if (!code || !quizzes[code]) {
+          errEl.textContent = "Введіть коректний код тесту від вчителя.";
           return;
         }
 
@@ -999,6 +1040,7 @@
         quizzes[code] = { title: parsed.title || `AI: ${topic}`, durationSec, scaleScore, questions };
         saveQuizzes(quizzes);
         logAudit("gemini_quiz", `${code} (${topic}, ${totalPts}/${scaleScore})`);
+        addChangelog(`Gemini створив тест ${code} (${topic}, ${totalPts}/${scaleScore})`);
         status.className = "ok";
         status.textContent = `Готово: ${code} («${quizzes[code].title}», сума ${totalPts}, шкала ${scaleScore}).`;
       } catch (err) {
@@ -1017,7 +1059,7 @@
       if (!top.length) { document.getElementById("aiStatus").textContent = "Немає накопичених помилок для реванш-тесту."; return; }
       const quizzes = loadQuizzes(); const code = "FIX_" + Math.random().toString(36).slice(2, 5).toUpperCase();
       quizzes[code] = { title: "Робота над помилками класу", durationSec: 240, scaleScore: 12, questions: top };
-      saveQuizzes(quizzes); logAudit("remedial_quiz", code);
+      saveQuizzes(quizzes); logAudit("remedial_quiz", code); addChangelog(`Створено реванш-тест ${code}`);
       document.getElementById("aiStatus").textContent = `Створено реванш-тест ${code}.`;
     }
 
@@ -1045,8 +1087,9 @@
       quizzes[rawCode] = { title, durationSec, scaleScore, questions };
       saveQuizzes(quizzes);
 
-      if (assignNow) { localStorage.setItem(ASSIGNED_KEY, rawCode); populateQuizSelect(); renderQuizzesList(); }
+      if (assignNow) { localStorage.setItem(ASSIGNED_KEY, rawCode); renderQuizzesList(); }
       logAudit("save_quiz", `${rawCode} (${questions.length} q)`);
+      addChangelog(`Збережено тест ${rawCode} (${questions.length} пит.)${assignNow ? " і видано" : ""}`);
       status.className = "ok";
       status.textContent = assignNow ? `Збережено й видано тест ${rawCode}.` : `Збережено тест ${rawCode}.`;
     }
@@ -1083,6 +1126,7 @@
       target.unlockGrant = { bonusSec, grantedAt: Date.now(), consumed: false };
       saveAttempts(list);
       logAudit("unlock_attempt", `${target.name} (+${bonusSec}s)`);
+      addChangelog(`Розблоковано ${target.name} (+${bonusSec}с)`);
       channel?.postMessage({ type: "unlock_quiz", studentName: target.name, quizCode: target.quizCode, bonusSec, draftAnswers: target.draftAnswers || {} });
       renderAttemptsTable(session?.role === "admin");
       alert(`Учня ${target.name} розблоковано (+${bonusSec}с).`);
@@ -1094,14 +1138,15 @@
       hideAllCards(); document.getElementById("panelCard").classList.remove("hidden"); closeDetails();
       const isAdmin = session.role === "admin";
       document.getElementById("panelTitle").textContent = isAdmin ? "Панель адміністратора" : "Панель вчителя";
-      document.getElementById("panelHint").textContent = isAdmin ? "Повний доступ + менеджер тестів + Gemini Thinking AI + живі сесії + OTP + термінал." : "Результати учнів + менеджер тестів + Gemini AI. Записи OpenDoor приховані.";
+      document.getElementById("panelHint").textContent = isAdmin ? "Повний доступ + лічильник змін + менеджер тестів + Gemini Thinking AI + OTP + термінал." : "Результати учнів + менеджер тестів + Gemini AI.";
       document.getElementById("adminControls").classList.toggle("hidden", !isAdmin);
+      document.getElementById("changelogCard").classList.toggle("hidden", !isAdmin);
       document.getElementById("adminAuthCard").classList.toggle("hidden", !isAdmin);
       document.getElementById("adminTerminalBox").classList.toggle("hidden", !isAdmin);
       document.getElementById("modelShape").value = modelState.shape;
       document.getElementById("modelColor").value = modelState.color;
       document.getElementById("shuffleBtn").textContent = `Перемішування: ${isShuffleEnabled() ? "ВКЛ" : "ВИКЛ"}`;
-      renderOtpList(); renderQuizzesList(); renderLiveSessionsPanel(); renderAttemptsTable(isAdmin);
+      renderChangelog(); renderOtpList(); renderQuizzesList(); renderLiveSessionsPanel(); renderAttemptsTable(isAdmin);
     }
 
     function getClientLoadMetrics() {
@@ -1119,7 +1164,7 @@
       input.value = ""; termPrint(`$ ${raw}`);
       const parts = raw.split(/\s+/); const cmd = parts[0].toLowerCase(); const m = getClientLoadMetrics();
 
-      if (cmd === "help") termPrint("top | online | live | finish <NAME> | unlock <NAME> [sec] | delquiz <CODE> | setpass <role> <val> | revoke <role> | otp gen|list|revoke | audit | assign <CODE> | give12 <NAME> | broadcast <msg> | clear");
+      if (cmd === "help") termPrint("top | online | live | finish <NAME> | unlock <NAME> [sec] | delquiz <CODE> | setpass <role> <val> | revoke <role> | otp gen|list|revoke | audit | changes | assign <CODE> | give12 <NAME> | broadcast <msg> | clear");
       else if (cmd === "top") termPrint(`load=${m.estLoad}% | online=${m.online} (stu=${m.students}, tch=${m.teachers}, adm=${m.admins}) | tests=${m.testsCount} | attempts=${m.attemptsCount} | storage=${m.storageKB}KB`);
       else if (cmd === "online") { const list = Object.values(getActivePresence()); termPrint(list.length ? list.map(x => `${x.role}:${x.name}[${x.activity}]`).join(", ") : "none"); }
       else if (cmd === "live") { const list = Object.values(getLiveSessions()); termPrint(list.length ? list.map(s => `${s.name} Q${s.currentQuestion}/${s.totalQuestions}`).join(" | ") : "no active quizzes"); }
@@ -1135,21 +1180,22 @@
       } else if (cmd === "delquiz" && parts[1]) {
         const code = parts[1].toUpperCase(); const q = loadQuizzes();
         if (!q[code] || Object.keys(q).length <= 1) { termPrint("cannot delete quiz"); return; }
-        delete q[code]; saveQuizzes(q); logAudit("delquiz", code); termPrint(`deleted quiz ${code}`);
+        delete q[code]; saveQuizzes(q); logAudit("delquiz", code); addChangelog(`Термінал видалив тест ${code}`); termPrint(`deleted quiz ${code}`);
       } else if (cmd === "setpass" && parts[1] && parts[2]) termPrint(setSecret(parts[1].toLowerCase(), parts.slice(2).join(" ")) ? `${parts[1]} updated` : "invalid target");
       else if (cmd === "revoke" && parts[1]) termPrint(setSecret(parts[1].toLowerCase(), "") ? `${parts[1]} revoked` : "invalid target");
       else if (cmd === "otp" && parts[1] === "gen") { const o = createOtp((parts[2] || "teacher").toLowerCase(), Number(parts[3] || 15)); termPrint(o ? `OTP: ${o.code} (${o.role})` : "invalid role"); }
       else if (cmd === "otp" && parts[1] === "list") { const list = loadOtps(); termPrint(list.length ? list.map(o => `${o.code}:${o.role}:${o.used ? "used" : "active"}`).join(" | ") : "empty"); }
       else if (cmd === "otp" && parts[1] === "revoke" && parts[2]) { saveOtps(loadOtps().filter(o => o.code !== parts[2].toUpperCase())); termPrint(`revoked ${parts[2]}`); }
       else if (cmd === "audit") { const log = getAuditLog().slice(0, 10); termPrint(log.length ? log.map(e => `[${e.ts}] ${e.actor} ${e.action} ${e.detail}`).join("\n") : "empty"); }
+      else if (cmd === "changes") { const ch = getChangelog().slice(0, 12); termPrint(ch.length ? ch.map(e => `#${e.num} [${e.ts}] ${e.summary}`).join("\n") : "empty"); }
       else if (cmd === "assign" && parts[1]) { assignSpecificQuiz(parts[1].toUpperCase()); termPrint(`assigned -> ${parts[1].toUpperCase()}`); }
       else if (cmd === "give12" && parts[1]) {
         const name = parts.slice(1).join(" "); const code = localStorage.getItem(ASSIGNED_KEY) || "DEMO1";
         const scaleScore = loadQuizzes()[code]?.scaleScore || 12;
         const att = getAttempts(); att.unshift({ id: "cmd12_" + Date.now(), name, quizCode: code, score: scaleScore, scaleScore, percent: 100, elapsedSec: 0, cheatCount: 0, status: "Перевірено", note: "terminal give12", draftAnswers: {}, isAdminAttempt: false, hiddenFromTeacher: false, mistakes: [], createdAt: new Date().toLocaleTimeString("uk-UA") });
-        saveAttempts(att); renderAttemptsTable(true); logAudit("give12", name); termPrint(`granted ${scaleScore}/${scaleScore} to ${name}`);
+        saveAttempts(att); renderAttemptsTable(true); logAudit("give12", name); addChangelog(`Видано ${scaleScore}/${scaleScore} для ${name}`); termPrint(`granted ${scaleScore}/${scaleScore} to ${name}`);
       } else if (cmd === "broadcast" && parts[1]) { setBroadcast(parts.slice(1).join(" ")); termPrint("broadcast sent"); }
-      else if (cmd === "clear") { saveAttempts([]); renderAttemptsTable(true); logAudit("clear_attempts"); termPrint("attempts cleared"); }
+      else if (cmd === "clear") { saveAttempts([]); renderAttemptsTable(true); logAudit("clear_attempts"); addChangelog("Очищено спроби"); termPrint("attempts cleared"); }
       else termPrint("unknown command. Type 'help'.");
     }
 
@@ -1229,7 +1275,7 @@
       logAudit("export_csv");
     }
     function exportBackupJson() {
-      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), quizzes: loadQuizzes(), attempts: getAttempts(), audit: getAuditLog() }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), quizzes: loadQuizzes(), attempts: getAttempts(), audit: getAuditLog(), changelog: getChangelog() }, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "quiz-backup.json"; a.click(); URL.revokeObjectURL(url);
       logAudit("export_json");
     }
@@ -1247,7 +1293,7 @@
     }
     function closeDetails() { document.getElementById("detailsCard").classList.add("hidden"); }
     function deleteAttempt(id) { if (session?.role !== "admin") return; saveAttempts(getAttempts().filter(a => a.id !== id)); renderAttemptsTable(true); closeDetails(); }
-    function clearAllAttempts() { if (session?.role !== "admin") return; saveAttempts([]); renderAttemptsTable(true); closeDetails(); }
+    function clearAllAttempts() { if (session?.role !== "admin") return; saveAttempts([]); renderAttemptsTable(true); closeDetails(); addChangelog("Очищено всі спроби"); }
     function backToMenu() { if (!session) return; if (session.role === "student") startQuiz(activeQuizCode); else logout(); }
     function logout() { session = null; quizActive = false; clearInterval(timerInterval); clearLiveSession(); heartbeat(); hideAllCards(); document.getElementById("loginCard").classList.remove("hidden"); }
     function hideAllCards() { ["loginCard", "quizCard", "resultCard", "panelCard"].forEach(id => document.getElementById(id).classList.add("hidden")); }
@@ -1298,11 +1344,15 @@
       if (ev.key === OTPS_KEY) renderOtpList();
       if (ev.key === SECRETS_KEY) updateAuthHint();
       if (ev.key === LIVE_SESSIONS_KEY) { checkForceFinish(); renderLiveSessionsPanel(); }
-      if (ev.key === QUIZZES_KEY) { populateQuizSelect(); renderQuizzesList(); }
+      if (ev.key === QUIZZES_KEY) renderQuizzesList();
+      if (ev.key === CHANGELOG_KEY) renderChangelog();
     });
 
+    if (!getChangelog().length) {
+      addChangelog("Ініціалізація v12");
+    }
     setInterval(heartbeat, 2000);
-    loadSecrets(); populateQuizSelect(); updateAuthHint(); renderOtpList(); renderBroadcast(); heartbeat(); onRoleChange();
+    loadSecrets(); updateAuthHint(); renderOtpList(); renderBroadcast(); renderChangelog(); heartbeat(); onRoleChange();
   </script>
 </body>
 </html>
