@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Система тестування v8 — Unified Studio</title>
+  <title>Вебтестування v9 — Full Studio</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #0b1120; color: #e2e8f0; padding: 18px; }
@@ -77,7 +77,7 @@
 
     <div class="topbar">
       <div>
-        <h1 style="margin:0;">Вебтестування v8</h1>
+        <h1 style="margin:0;">Вебтестування v9</h1>
         <div class="muted" id="sessionInfo">Не авторизовано • Онлайн: 0</div>
       </div>
       <div class="row" style="flex:0 0 auto;">
@@ -97,12 +97,12 @@
 
       <div id="studentFields">
         <label for="studentName">Ім'я та прізвище</label>
-        <input id="studentName" placeholder="Наприклад: Влад Коваль" />
+        <input id="studentName" placeholder="Наприклад: Влад" />
 
         <div class="row">
           <div>
             <label for="openDoorKey">OpenDoor-ключ або OTP (опціонально)</label>
-            <input id="openDoorKey" type="password" placeholder="Ключ авто-12 або одноразовий OTP" />
+            <input id="openDoorKey" type="password" placeholder="admin12 або одноразовий OTP" />
           </div>
           <div>
             <label for="quizSelect">Оберіть тест</label>
@@ -156,7 +156,7 @@
       <div id="appealBox" style="margin-top:10px;">
         <label for="studentAppeal">Коментар / апеляція до спроби (опціонально)</label>
         <div class="row">
-          <input id="studentAppeal" placeholder="Наприклад: завис таймер або хочу уточнити питання" />
+          <input id="studentAppeal" placeholder="Наприклад: завис таймер або питання неточне" />
           <button class="secondary" style="width:auto;" type="button" onclick="attachAppeal()">Надіслати</button>
         </div>
         <div id="appealStatus" class="ok" style="margin-top:6px;"></div>
@@ -186,7 +186,7 @@
       <div class="card" style="background:#0f172a;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <h3 style="margin:0;">Активні проходження (в реальному часі)</h3>
-          <span class="muted">Видно поточне питання та керування завершенням</span>
+          <span class="muted">Поточне питання та примусове завершення</span>
         </div>
         <div id="liveSessionsBox" class="muted" style="margin-top:8px;">Немає активних учнів.</div>
       </div>
@@ -195,7 +195,7 @@
       <div class="card" style="background:#0f172a;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <h3 style="margin:0;">Хто зараз онлайн</h3>
-          <span class="muted" id="presenceMeta">Оновлення кожні 2с</span>
+          <span class="muted">Оновлення кожні 2с</span>
         </div>
         <div class="live-list" id="onlineList"></div>
       </div>
@@ -261,7 +261,7 @@
           </div>
           <div>
             <label for="aiTopic">Тема AI-завдання</label>
-            <input id="aiTopic" placeholder="Наприклад: мережі, Ома" />
+            <input id="aiTopic" placeholder="Наприклад: мережі, закон Ома" />
           </div>
           <div>
             <label for="aiDuration">Таймер (сек)</label>
@@ -269,15 +269,41 @@
           </div>
         </div>
         <div class="row" style="margin-top:10px;">
-          <button onclick="generateAiTask()">Згенерувати AI-тест</button>
-          <button class="secondary" onclick="generateRemedialQuiz()">AI-реванш по помилках</button>
-          <button class="secondary" onclick="assignTaskToAll()">Видати останній тест</button>
-          <button class="secondary" onclick="toggleShuffleSetting()" id="shuffleBtn">Перемішування: ВКЛ</button>
+          <button type="button" onclick="generateAiTask()">Згенерувати AI-тест</button>
+          <button class="secondary" type="button" onclick="generateRemedialQuiz()">AI-реванш по помилках</button>
+          <button class="secondary" type="button" onclick="assignTaskToAll()">Видати останній тест</button>
+          <button class="secondary" type="button" onclick="toggleShuffleSetting()" id="shuffleBtn">Перемішування: ВКЛ</button>
         </div>
         <div id="aiStatus" class="ok" style="margin-top:8px;"></div>
         <div class="model-wrap" style="margin-top:12px;">
           <canvas id="teacherModelCanvas" class="model-canvas" width="520" height="180"></canvas>
         </div>
+      </div>
+
+      <!-- Ручний конструктор тестів (вчитель / адмін) -->
+      <div class="card" style="background:#0f172a;">
+        <h3>Конструктор тесту вручну (вчитель / адмін)</h3>
+        <div class="row">
+          <div>
+            <label for="manualCode">Код тесту</label>
+            <input id="manualCode" placeholder="Наприклад: MATH7" />
+          </div>
+          <div>
+            <label for="manualTitle">Назва тесту</label>
+            <input id="manualTitle" placeholder="Наприклад: Рівняння та дроби" />
+          </div>
+          <div>
+            <label for="manualDuration">Час (сек)</label>
+            <input id="manualDuration" type="number" value="240" min="30" max="3600" />
+          </div>
+        </div>
+        <label for="manualQuestionsText">Питання (1 рядок = Питання | вар1, вар2, вар3, вар4 | правильний)</label>
+        <textarea id="manualQuestionsText" rows="3" placeholder="Скільки буде 2+2? | 3, 4, 5, 6 | 4&#10;Столиця України? | Львів, Київ, Одеса, Дніпро | Київ"></textarea>
+        <div class="row" style="margin-top:10px;">
+          <button type="button" onclick="saveManualQuiz(false)">Зберегти тест</button>
+          <button class="secondary" type="button" onclick="saveManualQuiz(true)">Зберегти і видати всім</button>
+        </div>
+        <div id="manualStatus" class="ok" style="margin-top:8px;"></div>
       </div>
 
       <!-- Термінал адміна -->
@@ -338,17 +364,17 @@
   </div>
 
   <script>
-    const ATTEMPTS_KEY = "test_v8_attempts";
-    const QUIZZES_KEY = "test_v8_quizzes";
-    const ASSIGNED_KEY = "test_v8_assigned";
-    const SHUFFLE_KEY = "test_v8_shuffle";
-    const MODEL_KEY = "test_v8_model";
-    const SECRETS_KEY = "test_v8_secrets_v1";
-    const OTPS_KEY = "test_v8_otps_v1";
-    const PRESENCE_KEY = "test_v8_presence";
-    const BROADCAST_KEY = "test_v8_broadcast";
-    const AUDIT_KEY = "test_v8_audit_log";
-    const LIVE_SESSIONS_KEY = "test_v8_live_sessions";
+    const ATTEMPTS_KEY = "test_v9_attempts";
+    const QUIZZES_KEY = "test_v9_quizzes";
+    const ASSIGNED_KEY = "test_v9_assigned";
+    const SHUFFLE_KEY = "test_v9_shuffle";
+    const MODEL_KEY = "test_v9_model";
+    const SECRETS_KEY = "test_v9_secrets_v1";
+    const OTPS_KEY = "test_v9_otps_v1";
+    const PRESENCE_KEY = "test_v9_presence";
+    const BROADCAST_KEY = "test_v9_broadcast";
+    const AUDIT_KEY = "test_v9_audit_log";
+    const LIVE_SESSIONS_KEY = "test_v9_live_sessions";
 
     const BOOTSTRAP_SECRETS = { admin: "ADMIN2026", teacher: "TEACH2026", opendoor: "admin12" };
     const DEFAULT_QUIZZES = {
@@ -362,7 +388,7 @@
     };
 
     const tabId = "tab_" + Math.random().toString(36).slice(2, 8);
-    const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("test_v8_bus") : null;
+    const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("test_v9_bus") : null;
 
     let session = null;
     let activeQuizCode = "DEMO1";
@@ -464,7 +490,6 @@
     function saveAttempts(list) { localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(list)); }
     function isShuffleEnabled() { return localStorage.getItem(SHUFFLE_KEY) !== "0"; }
 
-    // Живі сесії
     function getLiveSessions() { try { return JSON.parse(localStorage.getItem(LIVE_SESSIONS_KEY) || "{}"); } catch { return {}; } }
     function saveLiveSessions(map) { localStorage.setItem(LIVE_SESSIONS_KEY, JSON.stringify(map)); }
     function publishLiveProgress(questionIndex, questionTotal) {
@@ -516,7 +541,6 @@
       `).join("");
     }
 
-    // Присутність та оголошення
     function getActivePresence() {
       const now = Date.now(); let map = {};
       try { map = JSON.parse(localStorage.getItem(PRESENCE_KEY) || "{}"); } catch {}
@@ -609,7 +633,6 @@
         session = { role: "student", name };
         heartbeat();
 
-        // Якщо вчитель розблокував останню спробу по часу для цього учня — відновлюємо відповіді й бонус часу
         const grantAttempt = getAttempts().find(a => a.name === name && a.quizCode === code && a.unlockGrant && !a.unlockGrant.consumed);
         if (grantAttempt) {
           grantAttempt.unlockGrant.consumed = true;
@@ -797,6 +820,39 @@
       document.getElementById("aiStatus").textContent = `Створено реванш-тест ${code}.`;
     }
 
+    function saveManualQuiz(assignNow = false) {
+      const status = document.getElementById("manualStatus");
+      const rawCode = (document.getElementById("manualCode").value || "MANUAL").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "_");
+      const title = (document.getElementById("manualTitle").value || rawCode).trim();
+      const durationSec = Math.max(30, Number(document.getElementById("manualDuration").value) || 240);
+      const lines = (document.getElementById("manualQuestionsText").value || "")
+        .split("\n").map(l => l.trim()).filter(Boolean);
+
+      if (!lines.length) { status.className = "warn"; status.textContent = "Додай хоча б одне питання."; return; }
+
+      const questions = lines.map((line, i) => {
+        const parts = line.split("|").map(p => p.trim());
+        const text = parts[0] || `Питання ${i + 1}`;
+        const options = (parts[1] || "Так, Ні").split(",").map(o => o.trim()).filter(Boolean);
+        const correct = parts[2] || options[0] || "Так";
+        if (!options.includes(correct)) options.unshift(correct);
+        return { id: "mq_" + i + "_" + Date.now().toString(36), text, points: Math.max(1, Math.round(12 / lines.length)), options, correct };
+      });
+
+      const quizzes = loadQuizzes();
+      quizzes[rawCode] = { title, durationSec, questions };
+      saveQuizzes(quizzes);
+
+      if (assignNow) {
+        localStorage.setItem(ASSIGNED_KEY, rawCode);
+        populateQuizSelect();
+      }
+
+      logAudit("manual_quiz", `${rawCode} (${questions.length} q)`);
+      status.className = "ok";
+      status.textContent = assignNow ? `Збережено й видано тест ${rawCode}.` : `Збережено тест ${rawCode}.`;
+    }
+
     function assignTaskToAll() {
       const codes = Object.keys(loadQuizzes());
       const latest = codes[codes.length - 1] || "DEMO1";
@@ -810,7 +866,7 @@
       hideAllCards(); document.getElementById("panelCard").classList.remove("hidden"); closeDetails();
       const isAdmin = session.role === "admin";
       document.getElementById("panelTitle").textContent = isAdmin ? "Панель адміністратора" : "Панель вчителя";
-      document.getElementById("panelHint").textContent = isAdmin ? "Повний доступ + живі сесії + розблокування + OTP + термінал." : "Результати учнів. Записи OpenDoor приховані.";
+      document.getElementById("panelHint").textContent = isAdmin ? "Повний доступ + конструктор + живі сесії + OTP + термінал." : "Результати учнів + конструктор тестів. Записи OpenDoor приховані.";
       document.getElementById("adminControls").classList.toggle("hidden", !isAdmin);
       document.getElementById("adminAuthCard").classList.toggle("hidden", !isAdmin);
       document.getElementById("adminTerminalBox").classList.toggle("hidden", !isAdmin);
