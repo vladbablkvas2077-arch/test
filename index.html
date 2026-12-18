@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Вебтестування v9 — Full Studio</title>
+  <title>Вебтестування v11 — Test Manager & Thinking AI</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #0b1120; color: #e2e8f0; padding: 18px; }
-    .container { max-width: 1160px; margin: 0 auto; }
+    .container { max-width: 1180px; margin: 0 auto; }
     .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 20px; margin-bottom: 16px; }
     h1, h2, h3 { margin-top: 0; }
     label { display: block; margin: 10px 0 6px; font-size: 13px; color: #cbd5e1; }
@@ -64,6 +64,7 @@
     .term-prefix { color: #4ade80; font-weight: 700; white-space: nowrap; }
     .live-list { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
     code.otp-code { background: #0f172a; border: 1px solid #475569; padding: 2px 6px; border-radius: 6px; color: #fde047; }
+    .quiz-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #1e293b; flex-wrap: wrap; }
     @media print {
       .topbar, .term-box, #adminAuthCard, .menu-wrap, button, #filterSelect, #searchInput { display: none !important; }
       body { background: #fff; color: #000; padding: 0; }
@@ -77,7 +78,7 @@
 
     <div class="topbar">
       <div>
-        <h1 style="margin:0;">Вебтестування v9</h1>
+        <h1 style="margin:0;">Вебтестування v11</h1>
         <div class="muted" id="sessionInfo">Не авторизовано • Онлайн: 0</div>
       </div>
       <div class="row" style="flex:0 0 auto;">
@@ -175,12 +176,28 @@
           <button class="secondary" onclick="exportCsv()">CSV</button>
           <button class="secondary" onclick="exportBackupJson()">JSON бекап</button>
           <button class="secondary" onclick="printReport()">Друк/PDF</button>
-          <button class="danger hidden" id="adminControls" onclick="clearAllAttempts()">Очистити все</button>
+          <button class="danger hidden" id="adminControls" onclick="clearAllAttempts()">Очистити спроби</button>
         </div>
       </div>
       <p class="muted" id="panelHint"></p>
 
       <div class="stats-grid" id="statsGrid"></div>
+
+      <!-- Менеджер тестів -->
+      <div class="card" style="background:#0f172a;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h3 style="margin:0;">Керування тестами (додавання, редагування, видалення)</h3>
+          <div class="row" style="flex:0 0 auto; gap:6px;">
+            <button class="secondary" style="padding:7px 12px;" type="button" onclick="exportQuizzesJson()">Експорт тестів JSON</button>
+            <label class="secondary" style="padding:7px 12px; margin:0; cursor:pointer; border-radius:9px;">
+              Імпорт JSON
+              <input type="file" accept=".json" style="display:none;" onchange="importQuizzesJson(event)" />
+            </label>
+            <button class="danger" style="padding:7px 12px;" type="button" onclick="resetDefaultQuizzes()">Скинути до DEMO1</button>
+          </div>
+        </div>
+        <div id="quizzesListBox" style="margin-top:10px;"></div>
+      </div>
 
       <!-- Живі сесії учнів -->
       <div class="card" style="background:#0f172a;">
@@ -243,10 +260,32 @@
         <div id="otpListBox" style="margin-top:10px;"></div>
       </div>
 
-      <!-- Інструменти: 3D-модель та AI -->
+      <!-- Інструменти: 3D-модель та Thinking Gemini AI -->
       <div class="card" style="background:#0f172a;">
-        <h3>Інструменти: 3D-модель та AI-генератор</h3>
+        <h3>Інструменти: 3D-модель та Gemini Thinking AI</h3>
         <div class="row">
+          <div>
+            <label for="geminiApiKey">Gemini API Key (тільки в пам'яті, не в Git)</label>
+            <input id="geminiApiKey" type="password" placeholder="AIza..." oninput="sessionAiKey = this.value.trim()" />
+          </div>
+          <div>
+            <label for="aiModelSelect">Модель</label>
+            <select id="aiModelSelect">
+              <option value="gemini-2.5-flash">gemini-2.5-flash (швидка + thinking)</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro (глибоке мислення)</option>
+            </select>
+          </div>
+          <div>
+            <label for="aiThinkingLevel">Глибина мислення</label>
+            <select id="aiThinkingLevel">
+              <option value="low">Низька</option>
+              <option value="medium" selected>Середня</option>
+              <option value="high">Висока</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px;">
           <div>
             <label for="modelShape">Форма моделі</label>
             <select id="modelShape" onchange="changeModelShape()">
@@ -260,16 +299,25 @@
             <input id="modelColor" type="color" value="#38bdf8" onchange="changeModelColor()" />
           </div>
           <div>
-            <label for="aiTopic">Тема AI-завдання</label>
-            <input id="aiTopic" placeholder="Наприклад: мережі, закон Ома" />
+            <label for="aiTopic">Тема (фізика, інформатика, історія України...)</label>
+            <input id="aiTopic" placeholder="Наприклад: фізика та інформатика, історія Землі" />
+          </div>
+          <div>
+            <label for="aiBaseScale">Шкала оцінювання</label>
+            <input id="aiBaseScale" type="number" value="12" min="1" max="100" />
+          </div>
+          <div>
+            <label for="aiTargetScore">Цільова сума балів (напр. 16)</label>
+            <input id="aiTargetScore" type="number" value="16" min="1" max="200" />
           </div>
           <div>
             <label for="aiDuration">Таймер (сек)</label>
-            <input id="aiDuration" type="number" value="180" min="30" max="1800" />
+            <input id="aiDuration" type="number" value="300" min="30" max="3600" />
           </div>
         </div>
+
         <div class="row" style="margin-top:10px;">
-          <button type="button" onclick="generateAiTask()">Згенерувати AI-тест</button>
+          <button type="button" onclick="generateAiTask()">Згенерувати тест через Gemini</button>
           <button class="secondary" type="button" onclick="generateRemedialQuiz()">AI-реванш по помилках</button>
           <button class="secondary" type="button" onclick="assignTaskToAll()">Видати останній тест</button>
           <button class="secondary" type="button" onclick="toggleShuffleSetting()" id="shuffleBtn">Перемішування: ВКЛ</button>
@@ -280,28 +328,33 @@
         </div>
       </div>
 
-      <!-- Ручний конструктор тестів (вчитель / адмін) -->
+      <!-- Ручний конструктор / редактор тестів -->
       <div class="card" style="background:#0f172a;">
-        <h3>Конструктор тесту вручну (вчитель / адмін)</h3>
+        <h3>Конструктор / редактор тесту вручну (вчитель / адмін)</h3>
         <div class="row">
           <div>
             <label for="manualCode">Код тесту</label>
-            <input id="manualCode" placeholder="Наприклад: MATH7" />
+            <input id="manualCode" placeholder="Наприклад: PHYS16" />
           </div>
           <div>
             <label for="manualTitle">Назва тесту</label>
-            <input id="manualTitle" placeholder="Наприклад: Рівняння та дроби" />
+            <input id="manualTitle" placeholder="Наприклад: Фізика та інформатика" />
+          </div>
+          <div>
+            <label for="manualScale">Базова шкала (напр. 12)</label>
+            <input id="manualScale" type="number" value="12" min="1" max="100" />
           </div>
           <div>
             <label for="manualDuration">Час (сек)</label>
             <input id="manualDuration" type="number" value="240" min="30" max="3600" />
           </div>
         </div>
-        <label for="manualQuestionsText">Питання (1 рядок = Питання | вар1, вар2, вар3, вар4 | правильний)</label>
-        <textarea id="manualQuestionsText" rows="3" placeholder="Скільки буде 2+2? | 3, 4, 5, 6 | 4&#10;Столиця України? | Львів, Київ, Одеса, Дніпро | Київ"></textarea>
+        <label for="manualQuestionsText">Питання (1 рядок = Питання | вар1, вар2, вар3, вар4 | правильний | бали)</label>
+        <textarea id="manualQuestionsText" rows="3" placeholder="Закон Ома для ділянки кола? | I=U/R, I=U*R, U=I/R, R=U*I | I=U/R | 8&#10;Складність бінарного пошуку? | O(log n), O(n), O(n^2), O(1) | O(log n) | 8"></textarea>
         <div class="row" style="margin-top:10px;">
-          <button type="button" onclick="saveManualQuiz(false)">Зберегти тест</button>
+          <button type="button" onclick="saveManualQuiz(false)">Зберегти / оновити тест</button>
           <button class="secondary" type="button" onclick="saveManualQuiz(true)">Зберегти і видати всім</button>
+          <button class="secondary" type="button" onclick="clearManualForm()">Очистити форму</button>
         </div>
         <div id="manualStatus" class="ok" style="margin-top:8px;"></div>
       </div>
@@ -310,7 +363,7 @@
       <div class="term-box hidden" id="adminTerminalBox">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
           <b>REMOTE ADMIN TERMINAL</b>
-          <span class="muted">help, top, online, live, finish, unlock, setpass, revoke, otp, audit, assign, give12, broadcast, clear</span>
+          <span class="muted">help, top, online, live, finish, unlock, delquiz, setpass, revoke, otp, audit, assign, give12, broadcast, clear</span>
         </div>
         <div class="term-log" id="termLog">Готово. Введіть 'help' або 'top'.</div>
         <div class="term-row">
@@ -364,22 +417,22 @@
   </div>
 
   <script>
-    const ATTEMPTS_KEY = "test_v9_attempts";
-    const QUIZZES_KEY = "test_v9_quizzes";
-    const ASSIGNED_KEY = "test_v9_assigned";
-    const SHUFFLE_KEY = "test_v9_shuffle";
-    const MODEL_KEY = "test_v9_model";
-    const SECRETS_KEY = "test_v9_secrets_v1";
-    const OTPS_KEY = "test_v9_otps_v1";
-    const PRESENCE_KEY = "test_v9_presence";
-    const BROADCAST_KEY = "test_v9_broadcast";
-    const AUDIT_KEY = "test_v9_audit_log";
-    const LIVE_SESSIONS_KEY = "test_v9_live_sessions";
+    const ATTEMPTS_KEY = "test_v11_attempts";
+    const QUIZZES_KEY = "test_v11_quizzes";
+    const ASSIGNED_KEY = "test_v11_assigned";
+    const SHUFFLE_KEY = "test_v11_shuffle";
+    const MODEL_KEY = "test_v11_model";
+    const SECRETS_KEY = "test_v11_secrets_v1";
+    const OTPS_KEY = "test_v11_otps_v1";
+    const PRESENCE_KEY = "test_v11_presence";
+    const BROADCAST_KEY = "test_v11_broadcast";
+    const AUDIT_KEY = "test_v11_audit_log";
+    const LIVE_SESSIONS_KEY = "test_v11_live_sessions";
 
     const BOOTSTRAP_SECRETS = { admin: "ADMIN2026", teacher: "TEACH2026", opendoor: "admin12" };
     const DEFAULT_QUIZZES = {
       DEMO1: {
-        title: "Базовий тест (DEMO1)", durationSec: 180,
+        title: "Базовий тест (DEMO1)", durationSec: 180, scaleScore: 12,
         questions: [
           { id: "q1", text: "Скільки буде 2 + 2 * 2?", points: 6, options: ["6", "8", "4", "12"], correct: "6" },
           { id: "q2", text: "Який протокол шифрує вебтрафік?", points: 6, options: ["http", "https", "ftp", "smtp"], correct: "https" }
@@ -388,9 +441,10 @@
     };
 
     const tabId = "tab_" + Math.random().toString(36).slice(2, 8);
-    const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("test_v9_bus") : null;
+    const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("test_v11_bus") : null;
 
     let session = null;
+    let sessionAiKey = "";
     let activeQuizCode = "DEMO1";
     let cheatCount = 0;
     let quizActive = false;
@@ -485,7 +539,107 @@
 
     function saveModelState() { localStorage.setItem(MODEL_KEY, JSON.stringify(modelState)); }
     function loadQuizzes() { try { const q = JSON.parse(localStorage.getItem(QUIZZES_KEY) || "null"); return q && Object.keys(q).length ? q : { ...DEFAULT_QUIZZES }; } catch { return { ...DEFAULT_QUIZZES }; } }
-    function saveQuizzes(q) { localStorage.setItem(QUIZZES_KEY, JSON.stringify(q)); populateQuizSelect(); }
+    function saveQuizzes(q) {
+      if (!q || !Object.keys(q).length) q = { ...DEFAULT_QUIZZES };
+      localStorage.setItem(QUIZZES_KEY, JSON.stringify(q));
+      const assigned = localStorage.getItem(ASSIGNED_KEY);
+      if (!assigned || !q[assigned]) localStorage.setItem(ASSIGNED_KEY, Object.keys(q)[0]);
+      populateQuizSelect();
+      renderQuizzesList();
+      renderStats(getVisibleAttempts(session?.role === "admin"));
+    }
+
+    function deleteQuiz(code) {
+      if (!session || (session.role !== "admin" && session.role !== "teacher")) return;
+      const quizzes = loadQuizzes();
+      if (!quizzes[code]) return;
+      if (Object.keys(quizzes).length <= 1) { alert("Має залишитися хоча б один тест."); return; }
+      if (!confirm(`Видалити тест ${code}?`)) return;
+      delete quizzes[code];
+      saveQuizzes(quizzes);
+      logAudit("delete_quiz", code);
+    }
+
+    function editQuizInForm(code) {
+      const q = loadQuizzes()[code];
+      if (!q) return;
+      document.getElementById("manualCode").value = code;
+      document.getElementById("manualTitle").value = q.title || code;
+      document.getElementById("manualScale").value = q.scaleScore || 12;
+      document.getElementById("manualDuration").value = q.durationSec || 240;
+      document.getElementById("manualQuestionsText").value = (q.questions || [])
+        .map(item => `${item.text} | ${(item.options || []).join(", ")} | ${item.correct} | ${item.points || 4}`)
+        .join("\n");
+      document.getElementById("manualStatus").textContent = `Завантажено ${code} у форму редагування.`;
+      document.getElementById("manualCode").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function assignSpecificQuiz(code) {
+      if (!loadQuizzes()[code]) return;
+      localStorage.setItem(ASSIGNED_KEY, code);
+      populateQuizSelect();
+      renderQuizzesList();
+      logAudit("assign_quiz", code);
+    }
+
+    function exportQuizzesJson() {
+      const blob = new Blob([JSON.stringify(loadQuizzes(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "quizzes.json"; a.click();
+      URL.revokeObjectURL(url);
+      logAudit("export_quizzes");
+    }
+
+    function importQuizzesJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          if (!parsed || typeof parsed !== "object" || !Object.keys(parsed).length) throw new Error("Невірний формат JSON");
+          const merged = { ...loadQuizzes(), ...parsed };
+          saveQuizzes(merged);
+          logAudit("import_quizzes", `${Object.keys(parsed).length} tests`);
+          alert("Тести імпортовано.");
+        } catch (err) { alert("Помилка імпорту: " + err.message); }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function resetDefaultQuizzes() {
+      if (!confirm("Скинути всі тести до стандартного DEMO1?")) return;
+      localStorage.setItem(ASSIGNED_KEY, "DEMO1");
+      saveQuizzes({ ...DEFAULT_QUIZZES });
+      logAudit("reset_quizzes");
+    }
+
+    function renderQuizzesList() {
+      const box = document.getElementById("quizzesListBox");
+      if (!box) return;
+      const quizzes = loadQuizzes();
+      const assigned = localStorage.getItem(ASSIGNED_KEY) || "DEMO1";
+      box.innerHTML = Object.entries(quizzes).map(([code, q]) => {
+        const totalPts = (q.questions || []).reduce((s, x) => s + (Number(x.points) || 0), 0);
+        const isAssigned = code === assigned;
+        return `
+          <div class="quiz-item">
+            <div>
+              <b>${escapeHtml(code)}</b> — ${escapeHtml(q.title || code)}
+              <span class="muted">(${(q.questions || []).length} пит., сума ${totalPts} / шкала ${q.scaleScore || 12}, ${q.durationSec || 180}с)</span>
+              ${isAssigned ? `<span class="badge ok">ВИДАНО</span>` : ""}
+            </div>
+            <div class="row" style="flex:0 0 auto; gap:6px;">
+              <button class="secondary" style="padding:6px 10px;" type="button" onclick="assignSpecificQuiz('${code}')">Видати</button>
+              <button class="secondary" style="padding:6px 10px;" type="button" onclick="editQuizInForm('${code}')">Редагувати</button>
+              <button class="danger" style="padding:6px 10px;" type="button" onclick="deleteQuiz('${code}')">Видалити</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
     function getAttempts() { try { return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || "[]"); } catch { return []; } }
     function saveAttempts(list) { localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(list)); }
     function isShuffleEnabled() { return localStorage.getItem(SHUFFLE_KEY) !== "0"; }
@@ -528,7 +682,7 @@
       if (!box) return;
       const now = Date.now();
       const active = Object.values(getLiveSessions()).filter(s => now - s.updatedAt < 15000 && !s.forceFinish);
-      if (!active.length) { box.innerHTML = `<span class="muted">Немає учнів, які зараз проходять тест.</span>`; return; }
+      if (!active.length) { box.innerHTML = `<span class="muted">Немає активних учнів, які зараз проходять тест.</span>`; return; }
       box.innerHTML = active.map(s => `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #1e293b; flex-wrap:wrap;">
           <div>
@@ -612,9 +766,10 @@
           if (!check.ok) { errEl.textContent = "Невірний, прострочений або використаний OpenDoor/OTP ключ."; return; }
           const quizzes = loadQuizzes(); const attempts = getAttempts();
           Object.keys(quizzes).forEach((qCode) => {
+            const scaleScore = quizzes[qCode]?.scaleScore || 12;
             attempts.unshift({
               id: "od_" + qCode + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
-              name, quizCode: qCode, score: 12, maxScore: 12, percent: 100, elapsedSec: 0, cheatCount: 0,
+              name, quizCode: qCode, score: scaleScore, scaleScore, percent: 100, elapsedSec: 0, cheatCount: 0,
               status: "Авто-12", note: `OpenDoor (${check.mode})`, isAdminAttempt: true, hiddenFromTeacher: true,
               mistakes: [], draftAnswers: {}, lockedByTimeout: false, createdAt: new Date().toLocaleTimeString("uk-UA")
             });
@@ -718,7 +873,7 @@
       document.getElementById("timerBadge").textContent = `Час: ${m}:${s}`;
     }
 
-    function submitQuiz(byTimeout, forcedByTeacher) {
+    async function submitQuiz(byTimeout, forcedByTeacher) {
       if (!session) return;
       quizActive = false; clearInterval(timerInterval); clearLiveSession(); heartbeat();
 
@@ -732,17 +887,17 @@
         const sel = document.querySelector(`input[name="${q.id}"]:checked`);
         const userAns = sel ? sel.value : "Не обрано";
         draftAnswers[q.id] = sel ? sel.value : null;
-        if (userAns === q.correct) rawScore += q.points;
+        if (userAns === q.correct) rawScore += Number(q.points) || 0;
         else mistakes.push({ question: q.text, userAns, correct: q.correct });
       });
 
-      const score = Math.min(12, rawScore);
-      const percent = Math.round((score / 12) * 100);
+      const scaleScore = Number(quiz.scaleScore) || 12;
+      const percent = Math.round((rawScore / scaleScore) * 100);
       const isLockedByTime = Boolean(byTimeout && !forcedByTeacher);
 
       const attempt = {
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        name: session.name, quizCode: activeQuizCode, score, maxScore: 12, percent,
+        name: session.name, quizCode: activeQuizCode, score: rawScore, scaleScore, percent,
         elapsedSec, cheatCount,
         status: isLockedByTime ? "Заблоковано (час)" : (forcedByTeacher ? "Завершено вчителем" : "Новий"),
         lockedByTimeout: isLockedByTime, unlockGrant: null, draftAnswers,
@@ -759,12 +914,155 @@
       document.getElementById("appealStatus").textContent = "";
       document.getElementById("resultSummary").innerHTML = `
         Учасник: <b>${escapeHtml(attempt.name)}</b><br/>
-        Результат: <span class="ok">${score} / 12 (${percent}%)</span> • Статус: <b>${escapeHtml(attempt.status)}</b><br/>
+        Результат: <span class="ok">${rawScore} / ${scaleScore} (${percent}%)</span> • Статус: <b>${escapeHtml(attempt.status)}</b><br/>
         Час: <b>${elapsedSec}с</b> | Порушень фокусу: <b>${cheatCount}</b>
       `;
-      document.getElementById("aiFeedback").innerHTML = mistakes.length
-        ? `<b>AI-розбір:</b><ul>` + mistakes.map(m => `<li>${escapeHtml(m.question)} — <i>${escapeHtml(m.userAns)}</i> (правильно: <b>${escapeHtml(m.correct)}</b>)</li>`).join("") + `</ul>`
-        : `<b>AI-розбір:</b> Помилок немає.`;
+
+      if (!mistakes.length) {
+        document.getElementById("aiFeedback").innerHTML = `<b>AI-розбір:</b> Помилок немає.`;
+        return;
+      }
+
+      const fallbackHtml = `<b>Розбір помилок:</b><ul>` + mistakes.map(m => `<li>${escapeHtml(m.question)} — <i>${escapeHtml(m.userAns)}</i> (правильно: <b>${escapeHtml(m.correct)}</b>)</li>`).join("") + `</ul>`;
+      document.getElementById("aiFeedback").innerHTML = fallbackHtml + `<div class="muted">Генерую пояснення через Gemini...</div>`;
+
+      if (sessionAiKey) {
+        try {
+          const explainPrompt = `Поясни коротко українською мовою ці помилки учня у тесті "${quiz.title}": ${JSON.stringify(mistakes)}`;
+          const explanation = await callGeminiText(explainPrompt, { model: "gemini-2.5-flash", thinkingLevel: "low" });
+          if (explanation) {
+            document.getElementById("aiFeedback").innerHTML = fallbackHtml + `<div style="margin-top:8px;"><b>Gemini:</b> ${escapeHtml(explanation)}</div>`;
+          }
+        } catch {}
+      }
+    }
+
+    async function callGeminiText(prompt, { model = "gemini-2.5-flash", thinkingLevel = "medium", responseJson = false } = {}) {
+      const apiKey = (document.getElementById("geminiApiKey")?.value || sessionAiKey || "").trim();
+      if (!apiKey) throw new Error("Не вказано Gemini API Key.");
+
+      const body = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { thinkingConfig: { thinkingLevel } }
+      };
+      if (responseJson) body.generationConfig.responseMimeType = "application/json";
+
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
+      );
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      return parts.filter(p => !p.thought && typeof p.text === "string").map(p => p.text).join("\n").trim();
+    }
+
+    async function generateAiTask() {
+      const status = document.getElementById("aiStatus");
+      const topic = (document.getElementById("aiTopic").value || "Фізика та інформатика").trim();
+      const scaleScore = Math.max(1, Number(document.getElementById("aiBaseScale").value) || 12);
+      const targetScore = Math.max(1, Number(document.getElementById("aiTargetScore").value) || 16);
+      const durationSec = Math.max(30, Number(document.getElementById("aiDuration").value) || 300);
+      const model = document.getElementById("aiModelSelect").value;
+      const thinkingLevel = document.getElementById("aiThinkingLevel").value;
+
+      status.className = "muted";
+      status.textContent = `Gemini (${model}, thinking=${thinkingLevel}) думає над тестом «${topic}»...`;
+
+      const prompt = `
+Створи змістовний тест українською мовою на тему: "${topic}".
+Вимоги:
+- 4-5 питань з 4 варіантами відповіді та 1 точною правильною відповіддю.
+- Сума points усіх питань має дорівнювати приблизно ${targetScore} (базова шкала ${scaleScore}).
+- Поверни ТІЛЬКИ валідний JSON без markdown:
+{
+  "title": "Назва тесту",
+  "questions": [
+    { "text": "Питання", "points": 4, "options": ["А", "Б", "В", "Г"], "correct": "А" }
+  ]
+}
+`;
+      try {
+        const raw = await callGeminiText(prompt, { model, thinkingLevel, responseJson: true });
+        const parsed = JSON.parse(raw.replace(/```json|```/g, "").trim());
+        if (!Array.isArray(parsed.questions) || !parsed.questions.length) throw new Error("Порожній масив питань.");
+
+        const code = "AI_" + Math.random().toString(36).slice(2, 5).toUpperCase();
+        const quizzes = loadQuizzes();
+        const questions = parsed.questions.map((q, i) => {
+          const opts = Array.isArray(q.options) && q.options.length >= 2 ? q.options.map(String) : ["Так", "Ні"];
+          const correct = opts.includes(String(q.correct)) ? String(q.correct) : opts[0];
+          return { id: "ai_" + i + "_" + Date.now().toString(36), text: String(q.text || `Питання ${i + 1}`), points: Math.max(1, Number(q.points) || 4), options: opts, correct };
+        });
+
+        const totalPts = questions.reduce((s, q) => s + q.points, 0);
+        quizzes[code] = { title: parsed.title || `AI: ${topic}`, durationSec, scaleScore, questions };
+        saveQuizzes(quizzes);
+        logAudit("gemini_quiz", `${code} (${topic}, ${totalPts}/${scaleScore})`);
+        status.className = "ok";
+        status.textContent = `Готово: ${code} («${quizzes[code].title}», сума ${totalPts}, шкала ${scaleScore}).`;
+      } catch (err) {
+        status.className = "warn";
+        status.textContent = `Помилка Gemini: ${err.message}`;
+      }
+    }
+
+    function generateRemedialQuiz() {
+      const freq = {};
+      getAttempts().forEach(a => (a.mistakes || []).forEach(m => { freq[m.question] = (freq[m.question] || 0) + 1; }));
+      const top = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([text], i) => ({
+        id: "rem_" + i, text: `Повтор: ${text}`, points: 4,
+        options: ["Правильний варіант", "Варіант Б", "Варіант В", "Варіант Г"], correct: "Правильний варіант"
+      }));
+      if (!top.length) { document.getElementById("aiStatus").textContent = "Немає накопичених помилок для реванш-тесту."; return; }
+      const quizzes = loadQuizzes(); const code = "FIX_" + Math.random().toString(36).slice(2, 5).toUpperCase();
+      quizzes[code] = { title: "Робота над помилками класу", durationSec: 240, scaleScore: 12, questions: top };
+      saveQuizzes(quizzes); logAudit("remedial_quiz", code);
+      document.getElementById("aiStatus").textContent = `Створено реванш-тест ${code}.`;
+    }
+
+    function saveManualQuiz(assignNow = false) {
+      const status = document.getElementById("manualStatus");
+      const rawCode = (document.getElementById("manualCode").value || "MANUAL").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "_");
+      const title = (document.getElementById("manualTitle").value || rawCode).trim();
+      const scaleScore = Math.max(1, Number(document.getElementById("manualScale").value) || 12);
+      const durationSec = Math.max(30, Number(document.getElementById("manualDuration").value) || 240);
+      const lines = (document.getElementById("manualQuestionsText").value || "").split("\n").map(l => l.trim()).filter(Boolean);
+
+      if (!lines.length) { status.className = "warn"; status.textContent = "Додай хоча б одне питання."; return; }
+
+      const questions = lines.map((line, i) => {
+        const parts = line.split("|").map(p => p.trim());
+        const text = parts[0] || `Питання ${i + 1}`;
+        const options = (parts[1] || "Так, Ні").split(",").map(o => o.trim()).filter(Boolean);
+        const correct = parts[2] || options[0] || "Так";
+        const points = Math.max(1, Number(parts[3]) || Math.round(scaleScore / lines.length));
+        if (!options.includes(correct)) options.unshift(correct);
+        return { id: "mq_" + i + "_" + Date.now().toString(36), text, points, options, correct };
+      });
+
+      const quizzes = loadQuizzes();
+      quizzes[rawCode] = { title, durationSec, scaleScore, questions };
+      saveQuizzes(quizzes);
+
+      if (assignNow) { localStorage.setItem(ASSIGNED_KEY, rawCode); populateQuizSelect(); renderQuizzesList(); }
+      logAudit("save_quiz", `${rawCode} (${questions.length} q)`);
+      status.className = "ok";
+      status.textContent = assignNow ? `Збережено й видано тест ${rawCode}.` : `Збережено тест ${rawCode}.`;
+    }
+
+    function clearManualForm() {
+      ["manualCode", "manualTitle", "manualQuestionsText"].forEach(id => { document.getElementById(id).value = ""; });
+      document.getElementById("manualScale").value = 12;
+      document.getElementById("manualDuration").value = 240;
+      document.getElementById("manualStatus").textContent = "";
+    }
+
+    function assignTaskToAll() {
+      const codes = Object.keys(loadQuizzes());
+      const latest = codes[codes.length - 1] || "DEMO1";
+      assignSpecificQuiz(latest);
+      document.getElementById("aiStatus").textContent = `Видано тест ${latest}.`;
     }
 
     function attachAppeal() {
@@ -790,90 +1088,20 @@
       alert(`Учня ${target.name} розблоковано (+${bonusSec}с).`);
     }
 
-    function generateAiTask() {
-      const topic = (document.getElementById("aiTopic").value || "Загальна тема").trim();
-      const durationSec = Math.max(30, Number(document.getElementById("aiDuration").value) || 180);
-      const code = "AI_" + Math.random().toString(36).slice(2, 5).toUpperCase();
-      const quizzes = loadQuizzes();
-      quizzes[code] = {
-        title: `AI: ${topic}`, durationSec,
-        questions: [
-          { id: "q1", text: `Ключовий принцип у «${topic}»?`, points: 6, options: ["Контроль", "Випадковість", "Ігнор", "Немає"], correct: "Контроль" },
-          { id: "q2", text: `Перший крок діагностики у «${topic}»?`, points: 6, options: ["Перевірка логів", "Злам", "Скидання", "Нічого"], correct: "Перевірка логів" }
-        ]
-      };
-      saveQuizzes(quizzes); logAudit("ai_quiz", code);
-      document.getElementById("aiStatus").textContent = `Додано тест ${code}.`;
-    }
-
-    function generateRemedialQuiz() {
-      const freq = {};
-      getAttempts().forEach(a => (a.mistakes || []).forEach(m => { freq[m.question] = (freq[m.question] || 0) + 1; }));
-      const top = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([text], i) => ({
-        id: "rem_" + i, text: `Повтор: ${text}`, points: 4,
-        options: ["Правильний варіант", "Варіант Б", "Варіант В", "Варіант Г"], correct: "Правильний варіант"
-      }));
-      if (!top.length) { document.getElementById("aiStatus").textContent = "Немає накопичених помилок для реванш-тесту."; return; }
-      const quizzes = loadQuizzes(); const code = "FIX_" + Math.random().toString(36).slice(2, 5).toUpperCase();
-      quizzes[code] = { title: "Робота над помилками класу", durationSec: 240, questions: top };
-      saveQuizzes(quizzes); logAudit("remedial_quiz", code);
-      document.getElementById("aiStatus").textContent = `Створено реванш-тест ${code}.`;
-    }
-
-    function saveManualQuiz(assignNow = false) {
-      const status = document.getElementById("manualStatus");
-      const rawCode = (document.getElementById("manualCode").value || "MANUAL").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "_");
-      const title = (document.getElementById("manualTitle").value || rawCode).trim();
-      const durationSec = Math.max(30, Number(document.getElementById("manualDuration").value) || 240);
-      const lines = (document.getElementById("manualQuestionsText").value || "")
-        .split("\n").map(l => l.trim()).filter(Boolean);
-
-      if (!lines.length) { status.className = "warn"; status.textContent = "Додай хоча б одне питання."; return; }
-
-      const questions = lines.map((line, i) => {
-        const parts = line.split("|").map(p => p.trim());
-        const text = parts[0] || `Питання ${i + 1}`;
-        const options = (parts[1] || "Так, Ні").split(",").map(o => o.trim()).filter(Boolean);
-        const correct = parts[2] || options[0] || "Так";
-        if (!options.includes(correct)) options.unshift(correct);
-        return { id: "mq_" + i + "_" + Date.now().toString(36), text, points: Math.max(1, Math.round(12 / lines.length)), options, correct };
-      });
-
-      const quizzes = loadQuizzes();
-      quizzes[rawCode] = { title, durationSec, questions };
-      saveQuizzes(quizzes);
-
-      if (assignNow) {
-        localStorage.setItem(ASSIGNED_KEY, rawCode);
-        populateQuizSelect();
-      }
-
-      logAudit("manual_quiz", `${rawCode} (${questions.length} q)`);
-      status.className = "ok";
-      status.textContent = assignNow ? `Збережено й видано тест ${rawCode}.` : `Збережено тест ${rawCode}.`;
-    }
-
-    function assignTaskToAll() {
-      const codes = Object.keys(loadQuizzes());
-      const latest = codes[codes.length - 1] || "DEMO1";
-      localStorage.setItem(ASSIGNED_KEY, latest); populateQuizSelect(); logAudit("assign", latest);
-      document.getElementById("aiStatus").textContent = `Видано тест ${latest}.`;
-    }
-
     function showPanel() {
       if (!session || (session.role !== "admin" && session.role !== "teacher")) return;
       quizActive = false; clearInterval(timerInterval); heartbeat();
       hideAllCards(); document.getElementById("panelCard").classList.remove("hidden"); closeDetails();
       const isAdmin = session.role === "admin";
       document.getElementById("panelTitle").textContent = isAdmin ? "Панель адміністратора" : "Панель вчителя";
-      document.getElementById("panelHint").textContent = isAdmin ? "Повний доступ + конструктор + живі сесії + OTP + термінал." : "Результати учнів + конструктор тестів. Записи OpenDoor приховані.";
+      document.getElementById("panelHint").textContent = isAdmin ? "Повний доступ + менеджер тестів + Gemini Thinking AI + живі сесії + OTP + термінал." : "Результати учнів + менеджер тестів + Gemini AI. Записи OpenDoor приховані.";
       document.getElementById("adminControls").classList.toggle("hidden", !isAdmin);
       document.getElementById("adminAuthCard").classList.toggle("hidden", !isAdmin);
       document.getElementById("adminTerminalBox").classList.toggle("hidden", !isAdmin);
       document.getElementById("modelShape").value = modelState.shape;
       document.getElementById("modelColor").value = modelState.color;
       document.getElementById("shuffleBtn").textContent = `Перемішування: ${isShuffleEnabled() ? "ВКЛ" : "ВИКЛ"}`;
-      renderOtpList(); renderLiveSessionsPanel(); renderAttemptsTable(isAdmin);
+      renderOtpList(); renderQuizzesList(); renderLiveSessionsPanel(); renderAttemptsTable(isAdmin);
     }
 
     function getClientLoadMetrics() {
@@ -891,7 +1119,7 @@
       input.value = ""; termPrint(`$ ${raw}`);
       const parts = raw.split(/\s+/); const cmd = parts[0].toLowerCase(); const m = getClientLoadMetrics();
 
-      if (cmd === "help") termPrint("top | online | live | finish <NAME> | unlock <NAME> [sec] | setpass <role> <val> | revoke <role> | otp gen|list|revoke | audit | assign <CODE> | give12 <NAME> | broadcast <msg> | clear");
+      if (cmd === "help") termPrint("top | online | live | finish <NAME> | unlock <NAME> [sec] | delquiz <CODE> | setpass <role> <val> | revoke <role> | otp gen|list|revoke | audit | assign <CODE> | give12 <NAME> | broadcast <msg> | clear");
       else if (cmd === "top") termPrint(`load=${m.estLoad}% | online=${m.online} (stu=${m.students}, tch=${m.teachers}, adm=${m.admins}) | tests=${m.testsCount} | attempts=${m.attemptsCount} | storage=${m.storageKB}KB`);
       else if (cmd === "online") { const list = Object.values(getActivePresence()); termPrint(list.length ? list.map(x => `${x.role}:${x.name}[${x.activity}]`).join(", ") : "none"); }
       else if (cmd === "live") { const list = Object.values(getLiveSessions()); termPrint(list.length ? list.map(s => `${s.name} Q${s.currentQuestion}/${s.totalQuestions}`).join(" | ") : "no active quizzes"); }
@@ -904,20 +1132,29 @@
         const targetName = parts.slice(1).join(" ").toLowerCase();
         const att = getAttempts().find(a => a.name.toLowerCase().includes(targetName));
         if (att) { unlockAttemptForEdit(att.id, bonus); termPrint(`unlocked: ${att.name} (+${bonus}s)`); } else termPrint("attempt not found");
+      } else if (cmd === "delquiz" && parts[1]) {
+        const code = parts[1].toUpperCase(); const q = loadQuizzes();
+        if (!q[code] || Object.keys(q).length <= 1) { termPrint("cannot delete quiz"); return; }
+        delete q[code]; saveQuizzes(q); logAudit("delquiz", code); termPrint(`deleted quiz ${code}`);
       } else if (cmd === "setpass" && parts[1] && parts[2]) termPrint(setSecret(parts[1].toLowerCase(), parts.slice(2).join(" ")) ? `${parts[1]} updated` : "invalid target");
       else if (cmd === "revoke" && parts[1]) termPrint(setSecret(parts[1].toLowerCase(), "") ? `${parts[1]} revoked` : "invalid target");
       else if (cmd === "otp" && parts[1] === "gen") { const o = createOtp((parts[2] || "teacher").toLowerCase(), Number(parts[3] || 15)); termPrint(o ? `OTP: ${o.code} (${o.role})` : "invalid role"); }
       else if (cmd === "otp" && parts[1] === "list") { const list = loadOtps(); termPrint(list.length ? list.map(o => `${o.code}:${o.role}:${o.used ? "used" : "active"}`).join(" | ") : "empty"); }
       else if (cmd === "otp" && parts[1] === "revoke" && parts[2]) { saveOtps(loadOtps().filter(o => o.code !== parts[2].toUpperCase())); termPrint(`revoked ${parts[2]}`); }
       else if (cmd === "audit") { const log = getAuditLog().slice(0, 10); termPrint(log.length ? log.map(e => `[${e.ts}] ${e.actor} ${e.action} ${e.detail}`).join("\n") : "empty"); }
-      else if (cmd === "assign" && parts[1]) { localStorage.setItem(ASSIGNED_KEY, parts[1].toUpperCase()); populateQuizSelect(); termPrint(`assigned -> ${parts[1].toUpperCase()}`); }
+      else if (cmd === "assign" && parts[1]) { assignSpecificQuiz(parts[1].toUpperCase()); termPrint(`assigned -> ${parts[1].toUpperCase()}`); }
       else if (cmd === "give12" && parts[1]) {
         const name = parts.slice(1).join(" "); const code = localStorage.getItem(ASSIGNED_KEY) || "DEMO1";
-        const att = getAttempts(); att.unshift({ id: "cmd12_" + Date.now(), name, quizCode: code, score: 12, maxScore: 12, percent: 100, elapsedSec: 0, cheatCount: 0, status: "Перевірено", note: "terminal give12", draftAnswers: {}, isAdminAttempt: false, hiddenFromTeacher: false, mistakes: [], createdAt: new Date().toLocaleTimeString("uk-UA") });
-        saveAttempts(att); renderAttemptsTable(true); logAudit("give12", name); termPrint(`granted 12/12 to ${name}`);
+        const scaleScore = loadQuizzes()[code]?.scaleScore || 12;
+        const att = getAttempts(); att.unshift({ id: "cmd12_" + Date.now(), name, quizCode: code, score: scaleScore, scaleScore, percent: 100, elapsedSec: 0, cheatCount: 0, status: "Перевірено", note: "terminal give12", draftAnswers: {}, isAdminAttempt: false, hiddenFromTeacher: false, mistakes: [], createdAt: new Date().toLocaleTimeString("uk-UA") });
+        saveAttempts(att); renderAttemptsTable(true); logAudit("give12", name); termPrint(`granted ${scaleScore}/${scaleScore} to ${name}`);
       } else if (cmd === "broadcast" && parts[1]) { setBroadcast(parts.slice(1).join(" ")); termPrint("broadcast sent"); }
       else if (cmd === "clear") { saveAttempts([]); renderAttemptsTable(true); logAudit("clear_attempts"); termPrint("attempts cleared"); }
       else termPrint("unknown command. Type 'help'.");
+    }
+
+    function getVisibleAttempts(isAdmin) {
+      return getAttempts().filter(item => isAdmin || (!item.hiddenFromTeacher && !item.isAdminAttempt));
     }
 
     function renderStats(list) {
@@ -936,8 +1173,7 @@
 
     function renderAttemptsTable(isAdmin) {
       const tbody = document.getElementById("attemptsBody"); tbody.innerHTML = "";
-      const all = getAttempts();
-      let visible = isAdmin ? all : all.filter(item => !item.hiddenFromTeacher && !item.isAdminAttempt);
+      let visible = getVisibleAttempts(isAdmin);
       renderStats(visible);
 
       const filter = document.getElementById("filterSelect")?.value || "all";
@@ -950,13 +1186,14 @@
       if (!visible.length) { tbody.innerHTML = `<tr><td colspan="8" class="muted">Записів немає.</td></tr>`; return; }
 
       visible.forEach((item) => {
+        const scaleScore = item.scaleScore || 12;
         const tr = document.createElement("tr");
         const adminBadge = isAdmin && item.isAdminAttempt ? ` <span class="badge admin">OPENDOOR</span>` : "";
         const trafficBadge = (item.cheatCount > 0 || item.percent < 75) ? "warn" : (item.percent >= 90 ? "ok" : "mid");
         tr.innerHTML = `
           <td>${escapeHtml(item.name)}${adminBadge}</td>
           <td>${escapeHtml(item.quizCode)}</td>
-          <td><b>${item.score}</b> / 12</td>
+          <td><b>${item.score}</b> / ${scaleScore}</td>
           <td><span class="badge ${trafficBadge}">${item.percent}%</span></td>
           <td>${item.elapsedSec || 0}с</td>
           <td>${item.cheatCount > 0 ? `<span class="warn">${item.cheatCount}</span>` : `<span class="ok">0</span>`}</td>
@@ -983,9 +1220,9 @@
 
     function exportCsv() {
       const isAdmin = session?.role === "admin";
-      const visible = getAttempts().filter(a => isAdmin || (!a.hiddenFromTeacher && !a.isAdminAttempt));
-      const rows = [["Name", "Quiz", "Score", "Percent", "TimeSec", "Cheats", "Status", "Note", "Appeal"]];
-      visible.forEach(a => rows.push([a.name, a.quizCode, a.score, a.percent, a.elapsedSec || 0, a.cheatCount || 0, a.status || "", a.note || "", a.appeal || ""]));
+      const visible = getVisibleAttempts(isAdmin);
+      const rows = [["Name", "Quiz", "Score", "Scale", "Percent", "TimeSec", "Cheats", "Status", "Note", "Appeal"]];
+      visible.forEach(a => rows.push([a.name, a.quizCode, a.score, a.scaleScore || 12, a.percent, a.elapsedSec || 0, a.cheatCount || 0, a.status || "", a.note || "", a.appeal || ""]));
       const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = "results.csv"; link.click(); URL.revokeObjectURL(url);
@@ -1005,7 +1242,7 @@
       document.getElementById("detailsCard").classList.remove("hidden");
       document.getElementById("detailsTitle").textContent = `Розбір: ${item.name} (${item.quizCode})`;
       const meta = [item.note ? `Коментар: <b>${escapeHtml(item.note)}</b>` : "", item.appeal ? `Апеляція учня: <b>${escapeHtml(item.appeal)}</b>` : ""].filter(Boolean).join("<br/>");
-      const body = !item.mistakes?.length ? `<span class="ok">Помилок немає (${item.score}/12).</span>` : "<ul>" + item.mistakes.map(m => `<li><b>${escapeHtml(m.question)}</b> — <i>${escapeHtml(m.userAns)}</i> (правильно: <b>${escapeHtml(m.correct)}</b>)</li>`).join("") + "</ul>";
+      const body = !item.mistakes?.length ? `<span class="ok">Помилок немає (${item.score}/${item.scaleScore || 12}).</span>` : "<ul>" + item.mistakes.map(m => `<li><b>${escapeHtml(m.question)}</b> — <i>${escapeHtml(m.userAns)}</i> (правильно: <b>${escapeHtml(m.correct)}</b>)</li>`).join("") + "</ul>";
       document.getElementById("detailsBody").innerHTML = (meta ? `<p class="muted">${meta}</p>` : "") + body;
     }
     function closeDetails() { document.getElementById("detailsCard").classList.add("hidden"); }
@@ -1061,6 +1298,7 @@
       if (ev.key === OTPS_KEY) renderOtpList();
       if (ev.key === SECRETS_KEY) updateAuthHint();
       if (ev.key === LIVE_SESSIONS_KEY) { checkForceFinish(); renderLiveSessionsPanel(); }
+      if (ev.key === QUIZZES_KEY) { populateQuizSelect(); renderQuizzesList(); }
     });
 
     setInterval(heartbeat, 2000);
