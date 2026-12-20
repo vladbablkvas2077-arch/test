@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Вебтестування v12 — Unified Studio</title>
+  <title>Вебтестування v13 — Unified Studio</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #0b1120; color: #e2e8f0; padding: 18px; }
@@ -79,7 +79,7 @@
 
     <div class="topbar">
       <div>
-        <h1 style="margin:0;">Вебтестування v12</h1>
+        <h1 style="margin:0;">Вебтестування v13</h1>
         <div class="muted" id="sessionInfo">Не авторизовано • Онлайн: 0</div>
       </div>
       <div class="row" style="flex:0 0 auto;">
@@ -133,10 +133,14 @@
         </div>
       </div>
 
-      <div class="model-wrap">
+      <div class="model-wrap" id="studentModelWrap">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <span class="muted"><b>Інтерактивна модель:</b> тягни мишею/пальцем</span>
-          <div class="row" style="flex:0 0 auto; gap:6px;">
+          <span class="muted"><b>Інтерактивна 3D-модель:</b> тягни мишею/пальцем</span>
+          <div class="row" style="flex:0 0 auto; gap:6px; align-items:center;">
+            <label style="display:flex; align-items:center; gap:5px; margin:0; cursor:pointer;">
+              <input type="checkbox" class="toggle-3d-cb" style="width:auto; margin:0;" onchange="toggle3dEnabled(this.checked)" checked />
+              <span>3D</span>
+            </label>
             <button class="secondary" style="padding:6px 10px;" onclick="zoomModel(1.15)">+</button>
             <button class="secondary" style="padding:6px 10px;" onclick="zoomModel(0.85)">-</button>
             <button class="secondary" style="padding:6px 10px;" onclick="toggleSpin()">Автооберт</button>
@@ -190,7 +194,7 @@
           <h3 style="margin:0;">Зміни системи</h3>
           <div class="row" style="flex:0 0 auto; gap:6px;">
             <span class="badge admin" id="changelogCount">Змін: 0</span>
-            <button class="secondary" style="padding:5px 10px;" type="button" onclick="recordVersionSnapshot()">+ Зафіксувати v12</button>
+            <button class="secondary" style="padding:5px 10px;" type="button" onclick="recordVersionSnapshot()">+ Зафіксувати v13</button>
           </div>
         </div>
         <div id="changelogList" class="changelog-list muted" style="margin-top:8px;"></div>
@@ -273,13 +277,13 @@
         <div id="otpListBox" style="margin-top:10px;"></div>
       </div>
 
-      <!-- Інструменти: 3D-модель та Thinking Gemini AI -->
+      <!-- Інструменти: 3D-модель та Gemini Thinking AI (онлайн + офлайн) -->
       <div class="card" style="background:#0f172a;">
-        <h3>Інструменти: 3D-модель та Gemini Thinking AI</h3>
+        <h3>Інструменти: 3D-модель та Gemini Thinking AI (онлайн / офлайн)</h3>
         <div class="row">
           <div>
-            <label for="geminiApiKey">Gemini API Key (тільки в пам'яті, не в Git)</label>
-            <input id="geminiApiKey" type="password" placeholder="" autocomplete="off" oninput="sessionAiKey = this.value.trim()" />
+            <label for="geminiApiKey">Gemini API Key (тільки в пам'яті, опційно)</label>
+            <input id="geminiApiKey" type="password" placeholder="AIza... (або пусто для офлайн)" autocomplete="off" oninput="sessionAiKey = this.value.trim()" />
           </div>
           <div>
             <label for="aiModelSelect">Модель</label>
@@ -312,8 +316,8 @@
             <input id="modelColor" type="color" value="#38bdf8" onchange="changeModelColor()" />
           </div>
           <div>
-            <label for="aiTopic">Тема (фізика, інформатика, історія України...)</label>
-            <input id="aiTopic" placeholder="" autocomplete="off" />
+            <label for="aiTopic">Тема тесту / завдання для ШІ</label>
+            <input id="aiTopic" placeholder="напр. фізика, піраміда червона, швидкий оберт" autocomplete="off" />
           </div>
           <div>
             <label for="aiBaseScale">Шкала оцінювання</label>
@@ -330,13 +334,21 @@
         </div>
 
         <div class="row" style="margin-top:10px;">
-          <button type="button" onclick="generateAiTask()">Згенерувати тест через Gemini</button>
+          <button type="button" onclick="generateAiTask()">Згенерувати тест (AI / офлайн)</button>
+          <button class="secondary" type="button" onclick="generateAi3dModel()">AI створити 3D-модель</button>
           <button class="secondary" type="button" onclick="generateRemedialQuiz()">AI-реванш по помилках</button>
           <button class="secondary" type="button" onclick="assignTaskToAll()">Видати останній тест</button>
           <button class="secondary" type="button" onclick="toggleShuffleSetting()" id="shuffleBtn">Перемішування: ВКЛ</button>
         </div>
         <div id="aiStatus" class="ok" style="margin-top:8px;"></div>
-        <div class="model-wrap" style="margin-top:12px;">
+        <div class="model-wrap" id="teacherModelWrap" style="margin-top:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span class="muted"><b>Попередній перегляд 3D</b></span>
+            <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
+              <input type="checkbox" class="toggle-3d-cb" style="width:auto; margin:0;" onchange="toggle3dEnabled(this.checked)" checked />
+              <span>Увімкнути 3D-моделі</span>
+            </label>
+          </div>
           <canvas id="teacherModelCanvas" class="model-canvas" width="520" height="180"></canvas>
         </div>
       </div>
@@ -376,7 +388,7 @@
       <div class="term-box hidden" id="adminTerminalBox">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
           <b>REMOTE ADMIN TERMINAL</b>
-          <span class="muted">help, top, online, live, finish, unlock, delquiz, setpass, revoke, otp, audit, changes, assign, give12, broadcast, clear</span>
+          <span class="muted">help, top, online, live, finish, unlock, delquiz, setpass, revoke, otp, audit, changes, assign, give12, broadcast, 3d, clear</span>
         </div>
         <div class="term-log" id="termLog">Готово. Введіть 'help' або 'top'.</div>
         <div class="term-row">
@@ -430,18 +442,19 @@
   </div>
 
   <script>
-    const ATTEMPTS_KEY = "test_v12_attempts";
-    const QUIZZES_KEY = "test_v12_quizzes";
-    const ASSIGNED_KEY = "test_v12_assigned";
-    const SHUFFLE_KEY = "test_v12_shuffle";
-    const MODEL_KEY = "test_v12_model";
-    const SECRETS_KEY = "test_v12_secrets_v1";
-    const OTPS_KEY = "test_v12_otps_v1";
-    const PRESENCE_KEY = "test_v12_presence";
-    const BROADCAST_KEY = "test_v12_broadcast";
-    const AUDIT_KEY = "test_v12_audit_log";
-    const LIVE_SESSIONS_KEY = "test_v12_live_sessions";
-    const CHANGELOG_KEY = "test_v12_changelog";
+    const ATTEMPTS_KEY = "test_v13_attempts";
+    const QUIZZES_KEY = "test_v13_quizzes";
+    const ASSIGNED_KEY = "test_v13_assigned";
+    const SHUFFLE_KEY = "test_v13_shuffle";
+    const MODEL_KEY = "test_v13_model";
+    const MODEL_ENABLED_KEY = "test_v13_3d_enabled";
+    const SECRETS_KEY = "test_v13_secrets_v1";
+    const OTPS_KEY = "test_v13_otps_v1";
+    const PRESENCE_KEY = "test_v13_presence";
+    const BROADCAST_KEY = "test_v13_broadcast";
+    const AUDIT_KEY = "test_v13_audit_log";
+    const LIVE_SESSIONS_KEY = "test_v13_live_sessions";
+    const CHANGELOG_KEY = "test_v13_changelog";
 
     const BOOTSTRAP_SECRETS = { admin: "ADMIN2026", teacher: "TEACH2026", opendoor: "admin12" };
     const DEFAULT_QUIZZES = {
@@ -455,7 +468,7 @@
     };
 
     const tabId = "tab_" + Math.random().toString(36).slice(2, 8);
-    const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("test_v12_bus") : null;
+    const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("test_v13_bus") : null;
 
     let session = null;
     let sessionAiKey = "";
@@ -468,7 +481,8 @@
     let openMenuId = null;
     let lastAttemptId = null;
 
-    let modelState = { shape: "cube", color: "#38bdf8", rotX: 0.5, rotY: 0.7, scale: 1, autoSpin: true };
+    let model3dEnabled = localStorage.getItem(MODEL_ENABLED_KEY) !== "0";
+    let modelState = { shape: "cube", color: "#38bdf8", rotX: 0.5, rotY: 0.7, scale: 1, autoSpin: true, spinSpeed: 0.015 };
     try { const s = JSON.parse(localStorage.getItem(MODEL_KEY) || "null"); if (s) modelState = { ...modelState, ...s }; } catch {}
 
     function getChangelog() { try { return JSON.parse(localStorage.getItem(CHANGELOG_KEY) || "[]"); } catch { return []; } }
@@ -491,7 +505,7 @@
       }
     }
     function recordVersionSnapshot() {
-      addChangelog("v12: ручний код тесту, чистий OTP-вхід, Gemini Thinking AI + офлайн-генератор, менеджер тестів і журнал змін");
+      addChangelog("v13: 3D toggle, AI генератор 3D-моделей, онлайн/офлайн генератор тестів");
     }
 
     function getAuditLog() { try { return JSON.parse(localStorage.getItem(AUDIT_KEY) || "[]"); } catch { return []; } }
@@ -577,6 +591,20 @@
     }
 
     function saveModelState() { localStorage.setItem(MODEL_KEY, JSON.stringify(modelState)); }
+    function apply3dVisibility() {
+      localStorage.setItem(MODEL_ENABLED_KEY, model3dEnabled ? "1" : "0");
+      document.querySelectorAll(".toggle-3d-cb").forEach(cb => { cb.checked = model3dEnabled; });
+      const sCanvas = document.getElementById("modelCanvas");
+      const tCanvas = document.getElementById("teacherModelCanvas");
+      if (sCanvas) sCanvas.classList.toggle("hidden", !model3dEnabled);
+      if (tCanvas) tCanvas.classList.toggle("hidden", !model3dEnabled);
+    }
+    function toggle3dEnabled(enabled) {
+      model3dEnabled = Boolean(enabled);
+      apply3dVisibility();
+      addChangelog(`3D-моделі: ${model3dEnabled ? "ВКЛ" : "ВИКЛ"}`);
+    }
+
     function loadQuizzes() { try { const q = JSON.parse(localStorage.getItem(QUIZZES_KEY) || "null"); return q && Object.keys(q).length ? q : { ...DEFAULT_QUIZZES }; } catch { return { ...DEFAULT_QUIZZES }; } }
     function saveQuizzes(q) {
       if (!q || !Object.keys(q).length) q = { ...DEFAULT_QUIZZES };
@@ -906,6 +934,7 @@
 
       hideAllCards();
       document.getElementById("quizCard").classList.remove("hidden");
+      apply3dVisibility();
     }
 
     function renderTimer() {
@@ -965,9 +994,9 @@
       }
 
       const fallbackHtml = `<b>Розбір помилок:</b><ul>` + mistakes.map(m => `<li>${escapeHtml(m.question)} — <i>${escapeHtml(m.userAns)}</i> (правильно: <b>${escapeHtml(m.correct)}</b>)</li>`).join("") + `</ul>`;
-      document.getElementById("aiFeedback").innerHTML = fallbackHtml + `<div class="muted">Генерую пояснення через Gemini...</div>`;
+      document.getElementById("aiFeedback").innerHTML = fallbackHtml + `<div class="muted">Генерую пояснення...</div>`;
 
-      if (sessionAiKey) {
+      if (sessionAiKey && navigator.onLine) {
         try {
           const explainPrompt = `Поясни коротко українською мовою ці помилки учня у тесті "${quiz.title}": ${JSON.stringify(mistakes)}`;
           const explanation = await callGeminiText(explainPrompt, { model: "gemini-2.5-flash", thinkingLevel: "low" });
@@ -978,72 +1007,9 @@
       }
     }
 
-    function normalizeModelSlug(rawModel) {
-      const cleaned = String(rawModel || "").trim().toLowerCase();
-      if (!cleaned || cleaned.includes("this model")) return "gemini-2.5-flash";
-      return cleaned;
-    }
-
-    function generateLocalTest(topic, count = 5) {
-      const templates = [
-        {
-          text: `Яке ключове визначення належить до теми «${topic}»?`,
-          options: [
-            `Базові закони та поняття теми «${topic}»`,
-            "Випадковий набір чисел без зв'язку",
-            "Налаштування принтера",
-            "Синтаксис неіснуючої мови"
-          ],
-          correct: `Базові закони та поняття теми «${topic}»`
-        },
-        {
-          text: `Яка головна мета вивчення теми «${topic}»?`,
-          options: [
-            `Розуміти принципи та застосовувати «${topic}» на практиці`,
-            "Запам'ятати лише першу літеру назви",
-            "Уникати будь-яких обчислень",
-            "Вимкнути пристрій назавжди"
-          ],
-          correct: `Розуміти принципи та застосовувати «${topic}» на практиці`
-        },
-        {
-          text: `Який метод найкраще перевіряє знання з теми «${topic}»?`,
-          options: [
-            "Виконання практичних завдань і тестів",
-            "Читання заголовка без змісту",
-            "Випадковий вибір відповідей",
-            "Закрити підручник і забути"
-          ],
-          correct: "Виконання практичних завдань і тестів"
-        },
-        {
-          text: `Що потрібно зробити перед розв'язанням задачі з теми «${topic}»?`,
-          options: [
-            "Перевірити умову, формули та одиниці вимірювання",
-            "Пропустити умову задачі",
-            "Поділити на нуль",
-            "Видалити всі дані"
-          ],
-          correct: "Перевірити умову, формули та одиниці вимірювання"
-        },
-        {
-          text: `Яке твердження щодо теми «${topic}» є правильним?`,
-          options: [
-            "Вона спирається на перевірені факти та закономірності",
-            "У ній не існує жодних правил",
-            "Вона не має практичного значення",
-            "Результат не залежить від вхідних умов"
-          ],
-          correct: "Вона спирається на перевірені факти та закономірності"
-        }
-      ];
-      return templates.slice(0, Math.max(1, Math.min(count, templates.length)));
-    }
-
     async function callGeminiText(prompt, { model = "gemini-2.5-flash", thinkingLevel = "medium", responseJson = false } = {}) {
       const apiKey = (document.getElementById("geminiApiKey")?.value || sessionAiKey || "").trim();
       if (!apiKey) throw new Error("Не вказано Gemini API Key.");
-      const safeModel = normalizeModelSlug(model);
 
       const body = {
         contents: [{ parts: [{ text: prompt }] }],
@@ -1052,7 +1018,7 @@
       if (responseJson) body.generationConfig.responseMimeType = "application/json";
 
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(safeModel)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
         { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
       );
       const data = await res.json();
@@ -1061,15 +1027,51 @@
       return parts.filter(p => !p.thought && typeof p.text === "string").map(p => p.text).join("\n").trim();
     }
 
-    async function generateTestByTopic(topic, { apiKey, model, thinkingLevel, targetScore, scaleScore, count = 5 }) {
-      const cleanTopic = String(topic || "Фізика та інформатика").trim();
-      const safeModel = normalizeModelSlug(model);
+    function generateOfflineQuiz(topic, scaleScore, targetScore, durationSec) {
+      const clean = topic || "Загальна тема";
+      const count = 4;
+      const basePts = Math.max(1, Math.round(targetScore / count));
+      const questions = [
+        { id: "off_0_" + Date.now(), text: `${clean}: ключове поняття теми — це?`, points: basePts, options: ["Основне визначення", "Випадковий термін", "Застарілий формат", "Неповний запис"], correct: "Основне визначення" },
+        { id: "off_1_" + Date.now(), text: `${clean}: з чого варто починати перевірку?`, points: basePts, options: ["З умови та вхідних даних", "Зі зміни пароля", "З видалення логів", "З вимкнення монітора"], correct: "З умови та вхідних даних" },
+        { id: "off_2_" + Date.now(), text: `${clean}: який результат свідчить про коректність?`, points: basePts, options: ["Відповідність критеріям", "Помилка синтаксису", "Порожній вивід", "Зависання циклу"], correct: "Відповідність критеріям" },
+        { id: "off_3_" + Date.now(), text: `${clean}: як краще зафіксувати висновок?`, points: Math.max(1, targetScore - basePts * 3), options: ["Коротко та з прикладом", "Без пояснень", "Лише скріншотом", "В іншому файлі"], correct: "Коротко та з прикладом" }
+      ];
+      return { title: `Офлайн-тест: ${clean}`, durationSec, scaleScore, questions };
+    }
 
-      if (apiKey) {
-        const prompt = `
-Створи змістовний тест українською мовою на тему: "${cleanTopic}".
+    async function generateAiTask() {
+      const status = document.getElementById("aiStatus");
+      const topic = (document.getElementById("aiTopic").value || "Фізика та інформатика").trim();
+      const scaleScore = Math.max(1, Number(document.getElementById("aiBaseScale").value) || 12);
+      const targetScore = Math.max(1, Number(document.getElementById("aiTargetScore").value) || 16);
+      const durationSec = Math.max(30, Number(document.getElementById("aiDuration").value) || 300);
+      const model = document.getElementById("aiModelSelect").value;
+      const thinkingLevel = document.getElementById("aiThinkingLevel").value;
+      const apiKey = (document.getElementById("geminiApiKey")?.value || sessionAiKey || "").trim();
+
+      const quizzes = loadQuizzes();
+      const code = "AI_" + Math.random().toString(36).slice(2, 5).toUpperCase();
+
+      if (!apiKey || !navigator.onLine) {
+        const offQuiz = generateOfflineQuiz(topic, scaleScore, targetScore, durationSec);
+        quizzes[code] = offQuiz;
+        saveQuizzes(quizzes);
+        const totalPts = offQuiz.questions.reduce((s, q) => s + q.points, 0);
+        logAudit("offline_quiz", `${code} (${topic})`);
+        addChangelog(`Офлайн-ШІ створив тест ${code} (${topic})`);
+        status.className = "ok";
+        status.textContent = `Офлайн-режим: створено ${code} («${offQuiz.title}», сума ${totalPts}, шкала ${scaleScore}).`;
+        return;
+      }
+
+      status.className = "muted";
+      status.textContent = `Gemini (${model}, thinking=${thinkingLevel}) думає над тестом «${topic}»...`;
+
+      const prompt = `
+Створи змістовний тест українською мовою на тему: "${topic}".
 Вимоги:
-- ${count} питань з 4 варіантами відповіді та 1 точною правильною відповіддю.
+- 4-5 питань з 4 варіантами відповіді та 1 точною правильною відповіддю.
 - Сума points усіх питань має дорівнювати приблизно ${targetScore} (базова шкала ${scaleScore}).
 - Поверни ТІЛЬКИ валідний JSON без markdown:
 {
@@ -1079,78 +1081,87 @@
   ]
 }
 `;
-        try {
-          const raw = await callGeminiText(prompt, { model: safeModel, thinkingLevel, responseJson: true });
-          const parsed = JSON.parse(raw.replace(/```json|```/g, "").trim());
-          if (Array.isArray(parsed.questions) && parsed.questions.length) {
-            return {
-              title: parsed.title || `AI: ${cleanTopic}`,
-              questions: parsed.questions,
-              source: `gemini:${safeModel}`
-            };
-          }
-        } catch (err) {
-          console.warn("Gemini fallback -> local generator:", err);
-        }
-      }
-
-      const fallbackQuestions = generateLocalTest(cleanTopic, count);
-      const perQ = Math.max(1, Math.round(targetScore / fallbackQuestions.length));
-      return {
-        title: `Тест: ${cleanTopic} (локальний генератор)`,
-        questions: fallbackQuestions.map(q => ({ ...q, points: perQ })),
-        source: "local_fallback"
-      };
-    }
-
-    async function generateAiTask() {
-      const status = document.getElementById("aiStatus");
-      const topic = (document.getElementById("aiTopic").value || "Фізика та інформатика").trim();
-      const scaleScore = Math.max(1, Number(document.getElementById("aiBaseScale").value) || 12);
-      const targetScore = Math.max(1, Number(document.getElementById("aiTargetScore").value) || 16);
-      const durationSec = Math.max(30, Number(document.getElementById("aiDuration").value) || 300);
-      const model = normalizeModelSlug(document.getElementById("aiModelSelect").value);
-      const thinkingLevel = document.getElementById("aiThinkingLevel").value;
-      const apiKey = (document.getElementById("geminiApiKey")?.value || sessionAiKey || "").trim();
-
-      status.className = "muted";
-      status.textContent = `Генерую тест «${topic}» (${apiKey ? model : "локальний генератор"})...`;
-
       try {
-        const generated = await generateTestByTopic(topic, {
-          apiKey,
-          model,
-          thinkingLevel,
-          targetScore,
-          scaleScore,
-          count: 5
-        });
+        const raw = await callGeminiText(prompt, { model, thinkingLevel, responseJson: true });
+        const parsed = JSON.parse(raw.replace(/```json|```/g, "").trim());
+        if (!Array.isArray(parsed.questions) || !parsed.questions.length) throw new Error("Порожній масив питань.");
 
-        const code = "AI_" + Math.random().toString(36).slice(2, 5).toUpperCase();
-        const quizzes = loadQuizzes();
-        const questions = generated.questions.map((q, i) => {
+        const questions = parsed.questions.map((q, i) => {
           const opts = Array.isArray(q.options) && q.options.length >= 2 ? q.options.map(String) : ["Так", "Ні"];
           const correct = opts.includes(String(q.correct)) ? String(q.correct) : opts[0];
-          return {
-            id: "ai_" + i + "_" + Date.now().toString(36),
-            text: String(q.text || `Питання ${i + 1}`),
-            points: Math.max(1, Number(q.points) || 4),
-            options: opts,
-            correct
-          };
+          return { id: "ai_" + i + "_" + Date.now().toString(36), text: String(q.text || `Питання ${i + 1}`), points: Math.max(1, Number(q.points) || 4), options: opts, correct };
         });
 
         const totalPts = questions.reduce((s, q) => s + q.points, 0);
-        quizzes[code] = { title: generated.title, durationSec, scaleScore, questions };
+        quizzes[code] = { title: parsed.title || `AI: ${topic}`, durationSec, scaleScore, questions };
         saveQuizzes(quizzes);
-        logAudit("gemini_quiz", `${code} (${topic}, ${generated.source}, ${totalPts}/${scaleScore})`);
-        addChangelog(`Створено тест ${code} (${topic}, ${generated.source}, ${totalPts}/${scaleScore})`);
+        logAudit("gemini_quiz", `${code} (${topic}, ${totalPts}/${scaleScore})`);
+        addChangelog(`Gemini створив тест ${code} (${topic}, ${totalPts}/${scaleScore})`);
         status.className = "ok";
-        status.textContent = `Готово: ${code} («${quizzes[code].title}», джерело: ${generated.source}, сума ${totalPts}, шкала ${scaleScore}).`;
+        status.textContent = `Готово: ${code} («${quizzes[code].title}», сума ${totalPts}, шкала ${scaleScore}).`;
       } catch (err) {
-        status.className = "warn";
-        status.textContent = `Помилка генерації: ${err.message}`;
+        const offQuiz = generateOfflineQuiz(topic, scaleScore, targetScore, durationSec);
+        quizzes[code] = offQuiz;
+        saveQuizzes(quizzes);
+        status.className = "ok";
+        status.textContent = `API недоступне (${err.message}) → офлайн-фолбек створив ${code}.`;
       }
+    }
+
+    function buildOffline3dSpec(promptText) {
+      const t = (promptText || "").toLowerCase();
+      let shape = "cube";
+      if (t.includes("пірам") || t.includes("pyramid")) shape = "pyramid";
+      else if (t.includes("каркас") || t.includes("сітк") || t.includes("grid")) shape = "grid";
+
+      let color = "#38bdf8";
+      if (t.includes("червон") || t.includes("red")) color = "#ef4444";
+      else if (t.includes("зелен") || t.includes("green")) color = "#22c55e";
+      else if (t.includes("фіолет") || t.includes("purple")) color = "#a855f7";
+      else if (t.includes("золот") || t.includes("жовт") || t.includes("gold")) color = "#eab308";
+
+      const spinSpeed = (t.includes("швидк") || t.includes("fast")) ? 0.045 : (t.includes("повільн") || t.includes("slow")) ? 0.005 : 0.015;
+      return { shape, color, spinSpeed, mode: "offline" };
+    }
+
+    async function generateAi3dModel() {
+      const status = document.getElementById("aiStatus");
+      const promptText = (document.getElementById("aiTopic").value || "куб синій").trim();
+      const apiKey = (document.getElementById("geminiApiKey")?.value || sessionAiKey || "").trim();
+
+      let spec = buildOffline3dSpec(promptText);
+      if (apiKey && navigator.onLine) {
+        try {
+          const raw = await callGeminiText(
+            `Поверни ТІЛЬКИ JSON без markdown для 3D-моделі: {"shape":"cube|pyramid|grid","color":"#hex","spinSpeed":0.015}. Завдання: ${promptText}`,
+            { model: "gemini-2.5-flash", thinkingLevel: "low", responseJson: true }
+          );
+          const parsed = JSON.parse(raw.replace(/```json|```/g, "").trim());
+          spec = {
+            shape: ["cube", "pyramid", "grid"].includes(parsed.shape) ? parsed.shape : spec.shape,
+            color: /^#[0-9a-fA-F]{6}$/.test(parsed.color || "") ? parsed.color : spec.color,
+            spinSpeed: Number(parsed.spinSpeed) > 0 ? Math.min(0.1, Number(parsed.spinSpeed)) : spec.spinSpeed,
+            mode: "online-ai"
+          };
+        } catch {
+          spec.mode = "offline-fallback";
+        }
+      }
+
+      modelState.shape = spec.shape;
+      modelState.color = spec.color;
+      modelState.spinSpeed = spec.spinSpeed;
+      modelState.autoSpin = true;
+      saveModelState();
+      document.getElementById("modelShape").value = spec.shape;
+      document.getElementById("modelColor").value = spec.color;
+      model3dEnabled = true;
+      apply3dVisibility();
+
+      logAudit("ai_3d", `${spec.shape} ${spec.color} (${spec.mode})`);
+      addChangelog(`3D-модель (${spec.mode}): ${spec.shape}, ${spec.color}`);
+      status.className = "ok";
+      status.textContent = `3D-модель оновлено (${spec.mode}): форма=${spec.shape}, колір=${spec.color}.`;
     }
 
     function generateRemedialQuiz() {
@@ -1242,7 +1253,7 @@
       hideAllCards(); document.getElementById("panelCard").classList.remove("hidden"); closeDetails();
       const isAdmin = session.role === "admin";
       document.getElementById("panelTitle").textContent = isAdmin ? "Панель адміністратора" : "Панель вчителя";
-      document.getElementById("panelHint").textContent = isAdmin ? "Повний доступ + лічильник змін + менеджер тестів + Gemini Thinking AI + OTP + термінал." : "Результати учнів + менеджер тестів + Gemini AI.";
+      document.getElementById("panelHint").textContent = isAdmin ? "Повний доступ + лічильник змін + менеджер тестів + 3D/AI (онлайн/офлайн) + OTP + термінал." : "Результати учнів + менеджер тестів + 3D/AI.";
       document.getElementById("adminControls").classList.toggle("hidden", !isAdmin);
       document.getElementById("changelogCard").classList.toggle("hidden", !isAdmin);
       document.getElementById("adminAuthCard").classList.toggle("hidden", !isAdmin);
@@ -1250,6 +1261,7 @@
       document.getElementById("modelShape").value = modelState.shape;
       document.getElementById("modelColor").value = modelState.color;
       document.getElementById("shuffleBtn").textContent = `Перемішування: ${isShuffleEnabled() ? "ВКЛ" : "ВИКЛ"}`;
+      apply3dVisibility();
       renderChangelog(); renderOtpList(); renderQuizzesList(); renderLiveSessionsPanel(); renderAttemptsTable(isAdmin);
     }
 
@@ -1268,7 +1280,8 @@
       input.value = ""; termPrint(`$ ${raw}`);
       const parts = raw.split(/\s+/); const cmd = parts[0].toLowerCase(); const m = getClientLoadMetrics();
 
-      if (cmd === "help") termPrint("top | online | live | finish <NAME> | unlock <NAME> [sec] | delquiz <CODE> | setpass <role> <val> | revoke <role> | otp gen|list|revoke | audit | changes | assign <CODE> | give12 <NAME> | broadcast <msg> | clear");
+      if (cmd === "help") termPrint("top | online | live | finish <NAME> | unlock <NAME> [sec] | delquiz <CODE> | setpass <role> <val> | revoke <role> | otp gen|list|revoke | audit | changes | assign <CODE> | give12 <NAME> | broadcast <msg> | 3d on|off | clear");
+      else if (cmd === "3d" && (parts[1] === "on" || parts[1] === "off")) { toggle3dEnabled(parts[1] === "on"); termPrint(`3d -> ${parts[1]}`); }
       else if (cmd === "top") termPrint(`load=${m.estLoad}% | online=${m.online} (stu=${m.students}, tch=${m.teachers}, adm=${m.admins}) | tests=${m.testsCount} | attempts=${m.attemptsCount} | storage=${m.storageKB}KB`);
       else if (cmd === "online") { const list = Object.values(getActivePresence()); termPrint(list.length ? list.map(x => `${x.role}:${x.name}[${x.activity}]`).join(", ") : "none"); }
       else if (cmd === "live") { const list = Object.values(getLiveSessions()); termPrint(list.length ? list.map(s => `${s.name} Q${s.currentQuestion}/${s.totalQuestions}`).join(" | ") : "no active quizzes"); }
@@ -1407,7 +1420,7 @@
     function changeModelColor() { modelState.color = document.getElementById("modelColor").value; saveModelState(); }
     function zoomModel(f) { modelState.scale = Math.max(0.5, Math.min(2, modelState.scale * f)); saveModelState(); }
     function toggleSpin() { modelState.autoSpin = !modelState.autoSpin; saveModelState(); }
-    function resetModel() { modelState.rotX = 0.5; modelState.rotY = 0.7; modelState.scale = 1; saveModelState(); }
+    function resetModel() { modelState.rotX = 0.5; modelState.rotY = 0.7; modelState.scale = 1; modelState.spinSpeed = 0.015; saveModelState(); }
     function project3D(x, y, z, w, h) {
       const cosY = Math.cos(modelState.rotY), sinY = Math.sin(modelState.rotY), cosX = Math.cos(modelState.rotX), sinX = Math.sin(modelState.rotX);
       const x1 = x * cosY - z * sinY, z1 = x * sinY + z * cosY, y1 = y * cosX - z1 * sinX, z2 = y * sinX + z1 * cosX;
@@ -1415,7 +1428,7 @@
       return [w / 2 + x1 * fov * modelState.scale, h / 2 + y1 * fov * modelState.scale];
     }
     function drawModelOnCanvas(canvas) {
-      if (!canvas || canvas.offsetParent === null) return;
+      if (!model3dEnabled || !canvas || canvas.offsetParent === null) return;
       const ctx = canvas.getContext("2d"), w = canvas.width, h = canvas.height; ctx.clearRect(0, 0, w, h);
       const s = 50;
       const verts = modelState.shape === "pyramid" ? [[-s,s,-s],[s,s,-s],[s,s,s],[-s,s,s],[0,-s,0]] : [[-s,-s,-s],[s,-s,-s],[s,s,-s],[-s,s,-s],[-s,-s,s],[s,-s,s],[s,s,s],[-s,s,s]];
@@ -1431,7 +1444,12 @@
       window.addEventListener("pointermove", e => { if (!dragging) return; modelState.rotY += (e.clientX - lx) * 0.012; modelState.rotX += (e.clientY - ly) * 0.012; lx = e.clientX; ly = e.clientY; saveModelState(); });
     }
     bindDrag(document.getElementById("modelCanvas")); bindDrag(document.getElementById("teacherModelCanvas"));
-    setInterval(() => { if (modelState.autoSpin) modelState.rotY += 0.015; drawModelOnCanvas(document.getElementById("modelCanvas")); drawModelOnCanvas(document.getElementById("teacherModelCanvas")); }, 30);
+    setInterval(() => {
+      if (!model3dEnabled) return;
+      if (modelState.autoSpin) modelState.rotY += modelState.spinSpeed || 0.015;
+      drawModelOnCanvas(document.getElementById("modelCanvas"));
+      drawModelOnCanvas(document.getElementById("teacherModelCanvas"));
+    }, 30);
 
     document.addEventListener("visibilitychange", () => { if (quizActive && document.hidden) { cheatCount += 1; document.getElementById("cheatCounter").textContent = `Порушень фокусу: ${cheatCount}`; } });
     channel?.addEventListener("message", (ev) => {
@@ -1450,12 +1468,14 @@
       if (ev.key === LIVE_SESSIONS_KEY) { checkForceFinish(); renderLiveSessionsPanel(); }
       if (ev.key === QUIZZES_KEY) renderQuizzesList();
       if (ev.key === CHANGELOG_KEY) renderChangelog();
+      if (ev.key === MODEL_ENABLED_KEY) { model3dEnabled = localStorage.getItem(MODEL_ENABLED_KEY) !== "0"; apply3dVisibility(); }
     });
 
     if (!getChangelog().length) {
-      addChangelog("Ініціалізація v12");
+      addChangelog("Ініціалізація v13");
     }
     setInterval(heartbeat, 2000);
+    apply3dVisibility();
     loadSecrets(); updateAuthHint(); renderOtpList(); renderBroadcast(); renderChangelog(); heartbeat(); onRoleChange();
   </script>
 </body>
